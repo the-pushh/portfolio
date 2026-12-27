@@ -17,10 +17,10 @@ async function loadGoogleFont(family: string, weight: number) {
 }
 
 export default async function Image() {
-  const [cfg, dmSansBold, dmSansReg, jbMono] = await Promise.all([
+  const [cfg, serifBold, serifReg, jbMono] = await Promise.all([
     getSiteConfig(),
-    loadGoogleFont("DM Sans", 700),
-    loadGoogleFont("DM Sans", 400),
+    loadGoogleFont("Libre Baskerville", 700),
+    loadGoogleFont("Libre Baskerville", 400),
     loadGoogleFont("JetBrains Mono", 400),
   ]);
 
@@ -35,7 +35,7 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "72px 80px",
-          fontFamily: '"DM Sans", sans-serif',
+          fontFamily: '"Libre Baskerville", serif',
           position: "relative",
           overflow: "hidden",
         }}
@@ -71,13 +71,13 @@ export default async function Image() {
         <div
           style={{
             display: "flex",
-            fontSize: 86,
+            fontSize: 76,
             fontWeight: 700,
             color: "#f0f0f0",
             lineHeight: 1,
             letterSpacing: "-0.03em",
             marginBottom: 18,
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: '"Libre Baskerville", serif',
           }}
         >
           {cfg.name}
@@ -92,7 +92,7 @@ export default async function Image() {
             fontSize: 30,
             color: "#888",
             fontWeight: 400,
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: '"Libre Baskerville", serif',
           }}
         >
           <span>{cfg.role}</span>
@@ -117,8 +117,8 @@ export default async function Image() {
     {
       ...size,
       fonts: [
-        { name: "DM Sans", data: dmSansBold, weight: 700 },
-        { name: "DM Sans", data: dmSansReg, weight: 400 },
+        { name: "Libre Baskerville", data: serifBold, weight: 700 },
+        { name: "Libre Baskerville", data: serifReg, weight: 400 },
         { name: "JetBrains Mono", data: jbMono, weight: 400 },
       ],
     }
