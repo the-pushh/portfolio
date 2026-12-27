@@ -1,0 +1,128 @@
+1:"$Sreact.fragment"
+2:I[1324,["177","static/chunks/app/layout-c56b619cb9c09e15.js"],"default"]
+3:I[9766,[],""]
+4:I[8924,[],""]
+6:I[4431,[],"OutletBoundary"]
+8:I[5278,[],"AsyncMetadataOutlet"]
+d:I[7150,[],""]
+:HL["/v2/_next/static/media/13971731025ec697-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/v2/_next/static/media/bb3ef058b751a6ad-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/v2/_next/static/media/e6099e249fd938cc-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/v2/_next/static/css/d25cb74c6c360504.css","style"]
+a:T5b2,
+        .ld-wrap {
+          position: fixed;
+          inset: 0;
+          background: #141414;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 20px;
+          z-index: 9999;
+        }
+
+        /* 13×13 pixel cat face — think expression */
+        .ld-face {
+          display: grid;
+          grid-template-columns: repeat(13, 7px);
+          grid-template-rows: repeat(13, 7px);
+          gap: 1.5px;
+        }
+        .ld-px {
+          border-radius: 1px;
+          background: #feacd6;
+          animation: ld-pulse 2s ease-in-out infinite;
+        }
+        .ld-px-off { background: transparent; }
+
+        @keyframes ld-pulse {
+          0%, 100% { opacity: 0.9; }
+          50%       { opacity: 0.45; }
+        }
+
+        .ld-term {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 13px;
+          color: #888;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .ld-prompt { color: #feacd6; }
+        .ld-dots span {
+          display: inline-block;
+          animation: ld-dot 1.2s ease-in-out infinite;
+          opacity: 0;
+        }
+        .ld-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .ld-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes ld-dot {
+          0%, 80%, 100% { opacity: 0; }
+          40%            { opacity: 1; }
+        }
+      0:{"P":null,"b":"E3Q0qlOtvUcfieZopZAsi","p":"/v2","c":["","projects","panda-wallet"],"i":false,"f":[[["",{"children":["projects",{"children":[["slug","panda-wallet","d"],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/v2/_next/static/css/d25cb74c6c360504.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"__variable_28ba6e __variable_cdf3aa __variable_8e5778","children":[["$","head",null,{"children":[["$","meta",null,{"itemProp":"name","content":"The Pushh"}],["$","meta",null,{"itemProp":"description","content":"Pushkar Borkar — Product Engineer based in Bangalore."}],["$","meta",null,{"itemProp":"image","content":"https://www.thepushh.com/v2/opengraph-image.png"}]]}],["$","body",null,{"children":[["$","$L2",null,{}],["$","div",null,{"className":"archive-banner","children":[["$","span",null,{"children":"You're viewing v2 · data here is outdated"}],["$","a",null,{"href":"/","children":"go to v3 →"}]]}],["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}]]}]]}],{"children":["projects",["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["slug","panda-wallet","d"],["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":["__PAGE__",["$","$1","c",{"children":["$L5",null,["$","$L6",null,{"children":["$L7",["$","$L8",null,{"promise":"$@9"}]]}]]}],{},null,false]},null,false]},null,false]},[["$","$1","l",{"children":[["$","style",null,{"children":"$a"}],"$Lb"]}],[],[]],false],"$Lc",false]],"m":"$undefined","G":["$d",[]],"s":false,"S":true}
+41:I[4431,[],"ViewportBoundary"]
+43:I[4431,[],"MetadataBoundary"]
+44:"$Sreact.suspense"
+b:["$","div",null,{"className":"ld-wrap","children":[["$","div",null,{"className":"ld-face","children":[[["$","div","0-0",{"className":"ld-px-off"}],["$","div","0-1",{"className":"ld-px-off"}],["$","div","0-2",{"className":"ld-px-off"}],["$","div","0-3",{"className":"ld-px-off"}],["$","div","0-4",{"className":"ld-px"}],["$","div","0-5",{"className":"ld-px"}],["$","div","0-6",{"className":"ld-px"}],["$","div","0-7",{"className":"ld-px"}],["$","div","0-8",{"className":"ld-px"}],["$","div","0-9",{"className":"ld-px-off"}],["$","div","0-10",{"className":"ld-px-off"}],["$","div","0-11",{"className":"ld-px-off"}],["$","div","0-12",{"className":"ld-px-off"}]],[["$","div","1-0",{"className":"ld-px-off"}],["$","div","1-1",{"className":"ld-px-off"}],["$","div","1-2",{"className":"ld-px"}],["$","div","1-3",{"className":"ld-px"}],["$","div","1-4",{"className":"ld-px"}],["$","div","1-5",{"className":"ld-px"}],["$","div","1-6",{"className":"ld-px"}],["$","div","1-7",{"className":"ld-px"}],["$","div","1-8",{"className":"ld-px"}],["$","div","1-9",{"className":"ld-px"}],["$","div","1-10",{"className":"ld-px"}],["$","div","1-11",{"className":"ld-px-off"}],["$","div","1-12",{"className":"ld-px-off"}]],[["$","div","2-0",{"className":"ld-px-off"}],["$","div","2-1",{"className":"ld-px"}],["$","div","2-2",{"className":"ld-px"}],["$","div","2-3",{"className":"ld-px"}],["$","div","2-4",{"className":"ld-px"}],["$","div","2-5",{"className":"ld-px"}],["$","div","2-6",{"className":"ld-px"}],["$","div","2-7",{"className":"ld-px"}],["$","div","2-8",{"className":"ld-px"}],["$","div","2-9",{"className":"ld-px"}],["$","div","2-10",{"className":"ld-px"}],["$","div","2-11",{"className":"ld-px"}],["$","div","2-12",{"className":"ld-px-off"}]],[["$","div","3-0",{"className":"ld-px-off"}],["$","div","3-1",{"className":"ld-px"}],["$","div","3-2",{"className":"ld-px"}],["$","div","3-3",{"className":"ld-px"}],["$","div","3-4",{"className":"ld-px"}],["$","div","3-5",{"className":"ld-px"}],["$","div","3-6",{"className":"ld-px"}],["$","div","3-7",{"className":"ld-px"}],["$","div","3-8",{"className":"ld-px-off"}],["$","div","3-9",{"className":"ld-px-off"}],["$","div","3-10",{"className":"ld-px-off"}],["$","div","3-11",{"className":"ld-px"}],["$","div","3-12",{"className":"ld-px-off"}]],[["$","div","4-0",{"className":"ld-px"}],["$","div","4-1",{"className":"ld-px"}],["$","div","4-2",{"className":"ld-px-off"}],["$","div","4-3",{"className":"ld-px-off"}],["$","div","4-4",{"className":"ld-px-off"}],["$","div","4-5",{"className":"ld-px"}],["$","div","4-6",{"className":"ld-px"}],["$","div","4-7",{"className":"ld-px"}],["$","div","4-8",{"className":"ld-px"}],["$","div","4-9",{"className":"ld-px"}],["$","div","4-10",{"className":"ld-px"}],["$","div","4-11",{"className":"ld-px"}],["$","div","4-12",{"className":"ld-px"}]],[["$","div","5-0",{"className":"ld-px"}],["$","div","5-1",{"className":"ld-px"}],["$","div","5-2",{"className":"ld-px-off"}],["$","div","5-3",{"className":"ld-px-off"}],["$","div","5-4",{"className":"ld-px-off"}],["$","div","5-5",{"className":"ld-px"}],["$","div","5-6",{"className":"ld-px"}],["$","div","5-7",{"className":"ld-px"}],["$","div","5-8",{"className":"ld-px-off"}],["$","div","5-9",{"className":"ld-px-off"}],["$","div","5-10",{"className":"ld-px-off"}],["$","div","5-11",{"className":"ld-px"}],["$","div","5-12",{"className":"ld-px"}]],[["$","div","6-0",{"className":"ld-px"}],["$","div","6-1",{"className":"ld-px"}],["$","div","6-2",{"className":"ld-px"}],["$","div","6-3",{"className":"ld-px"}],["$","div","6-4",{"className":"ld-px"}],["$","div","6-5",{"className":"ld-px"}],["$","div","6-6",{"className":"ld-px"}],["$","div","6-7",{"className":"ld-px"}],["$","div","6-8",{"className":"ld-px"}],["$","div","6-9",{"className":"ld-px"}],["$","div","6-10",{"className":"ld-px"}],["$","div","6-11",{"className":"ld-px"}],["$","div","6-12",{"className":"ld-px"}]],[["$","div","7-0",{"className":"ld-px"}],["$","div","7-1",{"className":"ld-px"}],["$","div","7-2",{"className":"ld-px"}],["$","div","7-3",{"className":"ld-px"}],["$","div","7-4",{"className":"ld-px"}],["$","div","7-5",{"className":"ld-px"}],["$","div","7-6",{"className":"ld-px"}],["$","div","7-7",{"className":"ld-px"}],["$","div","7-8",{"className":"ld-px"}],["$","div","7-9",{"className":"ld-px"}],["$","div","7-10",{"className":"ld-px"}],["$","div","7-11",{"className":"ld-px"}],["$","div","7-12",{"className":"ld-px"}]],[["$","div","8-0",{"className":"ld-px"}],["$","div","8-1",{"className":"ld-px"}],["$","div","8-2",{"className":"ld-px"}],["$","div","8-3",{"className":"ld-px"}],["$","div","8-4",{"className":"ld-px"}],["$","div","8-5",{"className":"ld-px"}],["$","div","8-6",{"className":"ld-px"}],["$","div","8-7",{"className":"ld-px-off"}],["$","div","8-8",{"className":"ld-px-off"}],["$","div","8-9",{"className":"ld-px"}],["$","div","8-10",{"className":"ld-px"}],["$","div","8-11",{"className":"ld-px"}],["$","div","8-12",{"className":"ld-px"}]],[["$","div","9-0",{"className":"ld-px"}],["$","div","9-1",{"className":"ld-px"}],"$Le","$Lf","$L10","$L11","$L12","$L13","$L14","$L15","$L16","$L17","$L18"],["$L19","$L1a","$L1b","$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22","$L23","$L24","$L25"],["$L26","$L27","$L28","$L29","$L2a","$L2b","$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32"],["$L33","$L34","$L35","$L36","$L37","$L38","$L39","$L3a","$L3b","$L3c","$L3d","$L3e","$L3f"]]}],"$L40"]}]
+c:["$","$1","h",{"children":[null,[["$","$L41",null,{"children":"$L42"}],["$","meta",null,{"name":"next-size-adjust","content":""}]],["$","$L43",null,{"children":["$","div",null,{"hidden":true,"children":["$","$44",null,{"fallback":null,"children":"$L45"}]}]}]]}]
+e:["$","div","9-2",{"className":"ld-px"}]
+f:["$","div","9-3",{"className":"ld-px"}]
+10:["$","div","9-4",{"className":"ld-px-off"}]
+11:["$","div","9-5",{"className":"ld-px-off"}]
+12:["$","div","9-6",{"className":"ld-px-off"}]
+13:["$","div","9-7",{"className":"ld-px-off"}]
+14:["$","div","9-8",{"className":"ld-px"}]
+15:["$","div","9-9",{"className":"ld-px"}]
+16:["$","div","9-10",{"className":"ld-px"}]
+17:["$","div","9-11",{"className":"ld-px"}]
+18:["$","div","9-12",{"className":"ld-px"}]
+19:["$","div","10-0",{"className":"ld-px"}]
+1a:["$","div","10-1",{"className":"ld-px"}]
+1b:["$","div","10-2",{"className":"ld-px"}]
+1c:["$","div","10-3",{"className":"ld-px"}]
+1d:["$","div","10-4",{"className":"ld-px"}]
+1e:["$","div","10-5",{"className":"ld-px"}]
+1f:["$","div","10-6",{"className":"ld-px"}]
+20:["$","div","10-7",{"className":"ld-px"}]
+21:["$","div","10-8",{"className":"ld-px"}]
+22:["$","div","10-9",{"className":"ld-px"}]
+23:["$","div","10-10",{"className":"ld-px"}]
+24:["$","div","10-11",{"className":"ld-px"}]
+25:["$","div","10-12",{"className":"ld-px"}]
+26:["$","div","11-0",{"className":"ld-px-off"}]
+27:["$","div","11-1",{"className":"ld-px"}]
+28:["$","div","11-2",{"className":"ld-px"}]
+29:["$","div","11-3",{"className":"ld-px"}]
+2a:["$","div","11-4",{"className":"ld-px"}]
+2b:["$","div","11-5",{"className":"ld-px"}]
+2c:["$","div","11-6",{"className":"ld-px"}]
+2d:["$","div","11-7",{"className":"ld-px"}]
+2e:["$","div","11-8",{"className":"ld-px"}]
+2f:["$","div","11-9",{"className":"ld-px"}]
+30:["$","div","11-10",{"className":"ld-px"}]
+31:["$","div","11-11",{"className":"ld-px"}]
+32:["$","div","11-12",{"className":"ld-px-off"}]
+33:["$","div","12-0",{"className":"ld-px-off"}]
+34:["$","div","12-1",{"className":"ld-px-off"}]
+35:["$","div","12-2",{"className":"ld-px-off"}]
+36:["$","div","12-3",{"className":"ld-px"}]
+37:["$","div","12-4",{"className":"ld-px"}]
+38:["$","div","12-5",{"className":"ld-px"}]
+39:["$","div","12-6",{"className":"ld-px"}]
+3a:["$","div","12-7",{"className":"ld-px"}]
+3b:["$","div","12-8",{"className":"ld-px"}]
+3c:["$","div","12-9",{"className":"ld-px"}]
+3d:["$","div","12-10",{"className":"ld-px-off"}]
+3e:["$","div","12-11",{"className":"ld-px-off"}]
+3f:["$","div","12-12",{"className":"ld-px-off"}]
+40:["$","div",null,{"className":"ld-term","children":[["$","span",null,{"className":"ld-prompt","children":"›"}],["$","span",null,{"children":"loading portfolio"}],["$","span",null,{"className":"ld-dots","children":[["$","span",null,{"children":"."}],["$","span",null,{"children":"."}],["$","span",null,{"children":"."}]]}]]}]
+46:I[6947,["334","static/chunks/334-6dde81296a9aaab9.js","328","static/chunks/328-5a867f1568ec39df.js","419","static/chunks/app/projects/%5Bslug%5D/page-9871f76e68ebd62f.js"],"default"]
+47:I[2619,["334","static/chunks/334-6dde81296a9aaab9.js","328","static/chunks/328-5a867f1568ec39df.js","419","static/chunks/app/projects/%5Bslug%5D/page-9871f76e68ebd62f.js"],""]
+5:["$","$L46",null,{"status":"work with me","calUrl":"https://cal.com/thepushh","email":"me@thepushh.com","showLeftRail":false,"children":["$","main",null,{"className":"detail-shell","children":[["$","nav",null,{"className":"breadcrumb","children":[["$","$L47",null,{"href":"/","children":"home"}],["$","span",null,{"className":"breadcrumb-sep","children":"/"}],["$","$L47",null,{"href":"/projects","children":"projects"}],["$","span",null,{"className":"breadcrumb-sep","children":"/"}],["$","span",null,{"className":"breadcrumb-current","children":"Panda Wallet"}]]}],["$","div",null,{"className":"cli","children":[["$","span",null,{"className":"prompt","children":"›"}]," open ~/","projects","/","panda-wallet"]}],["$","div",null,{"className":"poster","style":{"marginTop":12},"children":["$","svg",null,{"viewBox":"0 0 320 140","width":"100%","height":"100%","preserveAspectRatio":"none","children":[["$","rect",null,{"width":"320","height":"140","fill":"var(--bg-2)"}],["$","text",null,{"x":20,"y":40,"fill":"var(--ink-soft)","fontFamily":"var(--font-edit)","fontStyle":"italic","fontSize":28,"children":"Panda Wallet"}],["$","circle",null,{"cx":280,"cy":110,"r":16,"fill":"var(--accent)","opacity":0.7}]]}]}],["$","h1",null,{"className":"detail-title","children":"Panda Wallet"}],["$","p",null,{"className":"detail-deck","children":"User-friendly Web3 wallet abstracting private keys with smart contracts, offering guardian wallets for easy recovery."}],["$","div",null,{"style":{"display":"grid","gridTemplateColumns":"repeat(auto-fit, minmax(min(100%, 140px), 1fr))","gap":18,"padding":"18px 0","borderTop":"1px solid var(--line-soft)","borderBottom":"1px solid var(--line-soft)","margin":"14px 0"},"children":[false,["$","div",null,{"children":[["$","div",null,{"className":"tool-cat-name","children":"stack"}],["$","div",null,{"children":"React, ethers.js, ChakraUI, EIP 4337"}]]}],["$","div",null,{"children":[["$","div",null,{"className":"tool-cat-name","children":"when"}],["$","div",null,{"children":"Dec 2022"}]]}]]}],["$","div",null,{"className":"detail-prose","dangerouslySetInnerHTML":{"__html":"<p>User-friendly Web3 wallet abstracting private keys with smart contracts, offering guardian wallets for easy recovery.</p>\n<p>More details soon. For now, hit the links below.</p>"}}],["$","div",null,{"style":{"display":"flex","gap":12,"marginTop":16},"children":[null,["$","a",null,{"className":"pill","href":"https://github.com/dark-circles-2022/panda-wallet","target":"_blank","rel":"noreferrer","children":["source ",["$","svg",null,{"ref":"$undefined","xmlns":"http://www.w3.org/2000/svg","width":13,"height":13,"fill":"currentColor","viewBox":"0 0 256 256","transform":"$undefined","style":{"display":"inline","verticalAlign":"middle"},"children":[false,"$undefined",["$","path",null,{"d":"M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"}]]}]]}]]}],["$","div",null,{"className":"pager","children":[["$","$L47",null,{"href":"/projects/liquid-staking-aggregator","children":["← ","Liquid Staking Aggregator"]}],["$","$L47",null,{"href":"/projects/shatranj","style":{"textAlign":"right"},"children":["Shatranj"," ",["$","svg",null,{"ref":"$undefined","xmlns":"http://www.w3.org/2000/svg","width":13,"height":13,"fill":"currentColor","viewBox":"0 0 256 256","transform":"$undefined","style":{"display":"inline","verticalAlign":"middle"},"children":[false,"$undefined",["$","path",null,{"d":"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"}]]}]]}]]}]]}]}]
+42:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}]]
+7:null
+48:I[622,[],"IconMark"]
+9:{"metadata":[["$","title","0",{"children":"The Pushh"}],["$","meta","1",{"name":"description","content":"Pushkar Borkar — Product Engineer based in Bangalore."}],["$","meta","2",{"property":"og:title","content":"The Pushh"}],["$","meta","3",{"property":"og:description","content":"Pushkar Borkar — Product Engineer based in Bangalore."}],["$","meta","4",{"property":"og:url","content":"https://www.thepushh.com/v2"}],["$","meta","5",{"property":"og:locale","content":"en_US"}],["$","meta","6",{"property":"og:image:type","content":"image/png"}],["$","meta","7",{"property":"og:image:width","content":"1200"}],["$","meta","8",{"property":"og:image:height","content":"630"}],["$","meta","9",{"property":"og:image","content":"https://thepushh.com/v2/opengraph-image.png?14293ffd98e8dbb9"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"The Pushh"}],["$","meta","13",{"name":"twitter:description","content":"Pushkar Borkar — Product Engineer based in Bangalore."}],["$","meta","14",{"name":"twitter:image:type","content":"image/png"}],["$","meta","15",{"name":"twitter:image:width","content":"1200"}],["$","meta","16",{"name":"twitter:image:height","content":"630"}],["$","meta","17",{"name":"twitter:image","content":"https://thepushh.com/v2/opengraph-image.png?14293ffd98e8dbb9"}],["$","link","18",{"rel":"icon","href":"/v2/icons/home.svg"}],["$","$L48","19",{}]],"error":null,"digest":"$undefined"}
+45:"$9:metadata"

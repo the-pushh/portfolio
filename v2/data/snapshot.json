@@ -1,0 +1,491 @@
+{
+  "config": {
+    "role": "Product Engineer who designs",
+    "about": "I am a product engineer with a knack for design and management. Started in web3, building blockchain systems and DeFi platforms, then moved into AI, shipping LLM apps, RAG systems, and now going deep into agent orchestration. Small teams, fast ships, real products.\r\n\r\nOutside of code I play guitar, obsess over 70s rock and vinyl, write poetry, and read philosophy. Running Polyjamorous as a music curator. Have a cat named Lenon. Dream is a cottage in the mountains and a shack by the sea, building software and making music.",
+    "status": "work with me",
+    "calUrl": "https://cal.com/thepushh",
+    "email": "me@thepushh.com",
+    "resumeUrl": "/v2/pushkar-resume.pdf"
+  },
+  "entries": [
+    {
+      "id": "work-1",
+      "slug": "omegalabs",
+      "name": "OMEGALabs AI",
+      "role": "Founding Engineer",
+      "when": "Oct 2024 — Oct 2026",
+      "blurb": "Led full-stack work on its core systems. Built the screen recording pipeline, a work reward flow, and a task marketplace. Owned execution across engineering and design while the team turned over.  Joined back to build Ω Focus for iOS and macOS. Designed its LLM decision loop, moved screen understanding on-device, and wrote the persona evals that test it. The first stint captured what people do on their screens. The second used that context to tell them what to do next.",
+      "content": "",
+      "tags": [],
+      "live": "https://www.omega.inc",
+      "code": "",
+      "current": false,
+      "kind": "experience",
+      "order": 100
+    },
+    {
+      "id": "work-2",
+      "slug": "foliox",
+      "name": "folioX",
+      "role": "Founding Engineer",
+      "when": "Dec 2023 — Sept 2024",
+      "blurb": "Built web3 portfolio management software with liquid staking and liquidity pools. Designed and developed landing pages with motion graphics. Set up company-wide design system and code infrastructure.",
+      "content": "",
+      "tags": [
+        "React",
+        "Next.js",
+        "Wagmi",
+        "Ethers.js",
+        "Tailwind",
+        "Radix"
+      ],
+      "live": "https://www.foliox.io/",
+      "code": "",
+      "current": false,
+      "kind": "experience",
+      "order": 99
+    },
+    {
+      "id": "work-3",
+      "slug": "ngram",
+      "name": "ngram",
+      "role": "SDE Intern",
+      "when": "Jan 2023 — Aug 2023",
+      "blurb": "Boosted SEO through strategic nested sitemaps. Implemented rate limiting and role-based subscriptions. Leveraged Large Language Models for data extraction and structuring.",
+      "content": "",
+      "tags": [
+        "React",
+        "Next.js",
+        "Flask",
+        "Python",
+        "OpenAI API"
+      ],
+      "live": "https://www.ngram.com/",
+      "code": "",
+      "current": false,
+      "kind": "experience",
+      "order": 98
+    },
+    {
+      "id": "work-4",
+      "slug": "onboard-studio",
+      "name": "OnboardStudioOü",
+      "role": "Founding Software Developer",
+      "when": "Mar 2022 — Oct 2022",
+      "blurb": "Developed a DAO members management hub with React client and Node.js API integrated with MongoDB. Spearheaded deployment on cPanel and Linux servers. Secured $20,000 in grants to fund startup operations.",
+      "content": "",
+      "tags": [
+        "React",
+        "Node.js",
+        "Express.js",
+        "Ethers.js",
+        "MongoDB",
+        "Linux"
+      ],
+      "live": "",
+      "code": "",
+      "current": false,
+      "kind": "experience",
+      "order": 97
+    },
+    {
+      "id": "work-5",
+      "slug": "nuance",
+      "name": "Nuance Communications",
+      "role": "SDE Intern",
+      "when": "May 2022 — Jul 2022",
+      "blurb": "Contributed to a physicians report builder using speech-to-text models. Reverse-engineered application code to create design documentation for onboarding. Established best practices for Git, TDD, and Agile.",
+      "content": "",
+      "tags": [
+        "React",
+        "Ruby on Rails",
+        "MySQL",
+        "Redis",
+        "JIRA"
+      ],
+      "live": "https://www.nuance.com/",
+      "code": "",
+      "current": false,
+      "kind": "experience",
+      "order": 96
+    },
+    {
+      "id": "cmwlw98hl0000kx08jnzm1v82",
+      "slug": "hum",
+      "name": "hum",
+      "role": "",
+      "when": "Oct 2026",
+      "blurb": "What if capturing a musical idea were as effortless as humming? I built hum, a browser-based sketchpad for melodies, beats, and lyrics. Sing to see pitch become editable notes, with key and tempo detected. Refine ideas in its studio, then export MIDI or audio to continue working in your DAW.",
+      "content": "What if capturing a musical idea were as effortless as humming it?\r\n\r\nI built hum, a browser-based sketchpad for melodies, beatboxing, and lyrics. Sing and see your pitch turn into an editable sketch with detected notes, key, tempo, and timing.\r\n\r\nRefine or quantize notes, change instruments, and develop ideas in a lightweight studio with a piano roll, drum sequencer, and generated accompaniment. Export MIDI or audio to your DAW.\r\n\r\nhum connects spontaneous musical gestures to editable compositions before ideas fade.",
+      "tags": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Spotify Basic Pitch",
+        "TensorFlow.js",
+        "Tone.js",
+        "smplr",
+        "Dexie",
+        "Web Audio"
+      ],
+      "live": "https://hum.thepushh.com",
+      "code": "https://github.com/the-pushh/hum-2-music",
+      "current": false,
+      "kind": "project",
+      "order": 11,
+      "image": "/v2/project-images/hum.png"
+    },
+    {
+      "id": "cmwlw98hm0001kx08oio906zd",
+      "slug": "traffic-simulator",
+      "name": "Traffic Simulator",
+      "role": "",
+      "when": "Nov 2026",
+      "blurb": "What if you could reshape city traffic and see the effects? I built an interactive 3D simulator where you design roads, junctions, and signals, then watch vehicles respond. Explore routes, driver behaviors, congestion, and queues, and compare results across runs. Traffic makes urban systems tangible and lets people test changes.",
+      "content": "What happens when traffic becomes something you can touch, manipulate, and experiment with?\r\n\r\nTraffic systems are complicated. A single signal change can improve one road while creating a bottleneck somewhere else.\r\n\r\nI built an interactive 3D traffic simulator where people can construct road networks, observe individual vehicles, experiment with traffic controls, and see the consequences of their decisions.\r\n\r\n## The experience\r\n\r\nThe simulation takes place on a navigable 3D board. You can orbit around the city, zoom in, inspect vehicles, and modify the road network directly.\r\n\r\nDrag roads, junctions, roundabouts, ramps, and bridges into the scene. Adjust signal timings, change traffic density, and run a simulation.\r\n\r\nEach vehicle has its own route, physical characteristics, and driving behavior. Click one to see where it’s going, how fast it’s moving, and why it’s waiting.\r\n\r\nChange the network and run the simulation again to compare delays, queues, and completed trips.\r\n\r\nDesigned for desktop browsers.\r\n\r\n## Engineering highlights\r\n\r\n- Interactive Three.js 3D scene with orbit, pan, zoom, selection, and object manipulation\r\n- Editable road network with placement previews, rotation, replacement, and undo\r\n- Agent-based simulation with eight vehicle types and five driver profiles\r\n- Lane-level geometry, vehicle routing, traffic signals, and congestion responses\r\n- Deterministic fixed-step simulation using seeded randomness\r\n- Comparison of traffic performance across simulation runs\r\n- Separation of simulation logic from rendering and interface code\r\n- Unit tests and automated browser verification\r\n\r\n## The idea behind it\r\n\r\nI was interested in making a complex system understandable through interaction.\r\n\r\nInstead of treating the city as a static visualization, the environment becomes an editable model. Users aren’t merely watching traffic—they can change the rules and discover what happens.\r\n\r\nIt combines spatial interaction engineering with systems modeling, making cause and effect visible.\r\n\r\none paragraph",
+      "tags": [
+        "Three.js",
+        "TypeScript",
+        "Vite",
+        "Vitest",
+        "Playwright"
+      ],
+      "live": "https://traffic-sim-one.vercel.app",
+      "code": "https://github.com/the-pushh/traffic-sim",
+      "current": false,
+      "kind": "project",
+      "order": 10,
+      "image": "/v2/project-images/traffic-simulator.png"
+    },
+    {
+      "id": "cmqdsqxjx0000i604snw8g1pm",
+      "slug": "life-offline",
+      "name": "LifeOffline",
+      "role": "Product Engineer",
+      "when": "June 2026",
+      "blurb": "LifeOffline is a locally hosted tool that archives saved Instagram posts and unwatched Reels. It downloads media, extracts captions, and transcribes audio with Whisper, keeping everything on your machine. Built with FastAPI, Playwright, Instaloader, and Next.js, it handles carousels, restricted content, and rate limits, laying groundwork for AI-powered content insights.",
+      "content": "LifeOffline is a locally hosted tool that helps make years of saved Instagram content useful again. It archives unwatched Reels and saved posts while keeping media and transcripts on your machine. That local-first design keeps personal content private during both collection and later AI analysis.\r\n\r\nIt downloads videos and images, extracts captions, and transcribes audio with Whisper. It supports carousels, age-restricted and private content, and rate limits. The Next.js interface displays live progress through WebSockets. FastAPI coordinates the workflow, Playwright handles browser scraping, and Instaloader downloads media.\r\n\r\nThe project addresses a familiar problem: saving interesting content is easy, but finding it again or using it later is difficult. Bringing media, captions, and transcripts together creates a local archive and foundation for future search.\r\n\r\nNext, an LLM layer could surface patterns, ideas, and useful information from content consumed passively over time, turning a saved-post backlog into a personal library worth revisiting.",
+      "tags": [
+        "FastAPI",
+        "Playwright",
+        "instaloader",
+        "Whisper",
+        "WebSockets",
+        "Next.js"
+      ],
+      "live": "",
+      "code": "https://github.com/the-pushh/life-offline",
+      "current": false,
+      "kind": "project",
+      "order": 9,
+      "image": "/v2/project-images/life-offline.png"
+    },
+    {
+      "id": "cmwlw98hm0002kx08a8b1rshc",
+      "slug": "handyman",
+      "name": "Handyman",
+      "role": "",
+      "when": "Nov 2026",
+      "blurb": "What if AI could understand what you’re seeing? I built Handyman, a camera-first appliance assistant at Meta. Point your phone at a problem. AI identifies parts, asks questions, and guides checks. For repairs, spoken steps and visual highlights help. Safety rules screen advice, while unresolved issues get a professional handoff.",
+      "content": "What if software could understand the physical thing you’re looking at, rather than making you describe it through a chat box?\r\n\r\nWhen something breaks at home, troubleshooting often involves searching for symptoms, watching videos, identifying parts, and trying to determine which instructions actually apply.\r\n\r\nI built Handyman, a camera-first diagnostic assistant that helps people investigate appliance problems in the real world.\r\n\r\nBuilt during the Meta hackathon, the project explores how multimodal models and visual grounding can turn a conversational AI system into a guided physical-world experience.\r\n\r\n## The experience\r\n\r\nPoint your phone at an appliance and explain what’s wrong.\r\n\r\nHandyman identifies the object, helps frame the camera, and starts with simple checks that people frequently overlook.\r\n\r\nIf the problem requires further investigation, it asks targeted questions, inspects specific components, or listens to mechanical sounds.\r\n\r\nWhen a safe repair is possible, the application walks through the steps with spoken instructions and visual highlights placed on the actual photographed parts. It can rescan the appliance to check progress.\r\n\r\nIf the repair is unsafe or unsuccessful, it offers a handoff to a nearby professional with a prepared description of the diagnosis.\r\n\r\n## Engineering highlights\r\n\r\n- Camera-first mobile web experience with voice and text input\r\n- Multimodal diagnosis using Meta Muse Spark\r\n- Object segmentation and part highlighting using SAM 3.1\r\n- Image annotations and audio analysis using Meta models\r\n- Diagnostic agent that chooses questions and observations to distinguish possible causes\r\n- Deterministic safety rules that screen model-generated advice\r\n- Before-and-after image checks and step-level verification\r\n- Localized spoken guidance, repair history, and professional handoff\r\n- Model evaluations, safety tests, and controlled fallbacks\r\n\r\n## The idea behind it\r\n\r\nMost AI assistants make people translate their physical problems into words.\r\n\r\nI wanted to explore the opposite: software that can see the object, understand the context, and guide someone through the real world with as little friction as possible.\r\n\r\nThe challenge was combining uncertain AI perception with an interface that remains clear, responsive, and cautious when mistakes have physical consequences.",
+      "tags": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Python",
+        "FastAPI",
+        "Meta Muse models",
+        "SAM 3.1",
+        "GSAP",
+        "Vercel",
+        "Modal"
+      ],
+      "live": "https://handyman.thepushh.com",
+      "code": "https://github.com/the-pushh/handy-man",
+      "current": false,
+      "kind": "project",
+      "order": 9,
+      "image": "/v2/project-images/handyman.png"
+    },
+    {
+      "id": "cmqmk7dzs0000jm04ppb5kdch",
+      "slug": "call-me",
+      "name": "Call Me - Voice Agents over phone call",
+      "role": "LLM Orchestrator, Product Engineer, Devops Engineer",
+      "when": "June 2026",
+      "blurb": "CallMe is a voice AI agent that calls you. Built with Twilio, Silero VAD, Whisper, Llama 3.1, and Cartesia, it detects speech, transcribes it, responds naturally, and speaks with character. Deployed on a self-built GCP pipeline with CI/CD and custom domain routing, every model was selected using real latency benchmarks.",
+      "content": "CallMe is a voice AI agent that calls you first. The project explores a more proactive, personal way to interact with AI through a phone conversation.\r\n\r\nThe system connects Twilio telephony with Silero voice activity detection, Whisper transcription, Llama 3.1 for conversation, and Cartesia speech generation. Silero detects when you begin and finish speaking, Whisper turns your speech into text, and Llama generates a response. Cartesia delivers that response with expressive voice, including personality, tone, and laughter, rather than a flat assistant sound.\r\n\r\nI built and deployed the system on a custom Google Cloud Platform pipeline with continuous integration and delivery, plus custom domain routing. Each model in the stack was selected through real latency benchmarks, so the conversational experience is shaped by measured response time rather than vendor marketing. CallMe brings the pieces together into a phone-based agent designed to feel responsive, distinctive, and more human to talk with.",
+      "tags": [
+        "FastAPI",
+        "WebSockets",
+        "Twilio",
+        "Whisper",
+        "Llama 3.1",
+        "Cartesia",
+        "Silero VAD",
+        "Docker",
+        "GCP",
+        "CI/CD"
+      ],
+      "live": "https://callme.thepushh.com",
+      "code": "https://github.com/the-pushh/call-me",
+      "current": false,
+      "kind": "project",
+      "order": 8,
+      "image": "/v2/project-images/call-me.png"
+    },
+    {
+      "id": "cmpqc6rrj0001ynsk3otkyusy",
+      "slug": "liquid-staking-aggregator",
+      "name": "Liquid Staking Aggregator",
+      "role": "Full Stack Developer",
+      "when": "Nov 2023",
+      "blurb": "Dapp enabling ETH staking to Lido and Stader from a unified UI, aggregates staking across both platforms.",
+      "content": "",
+      "tags": [
+        "React",
+        "Ethers.js",
+        "Solidity",
+        "Styled-components"
+      ],
+      "live": "https://lst-agg.vercel.app/",
+      "code": "https://github.com/the-pushh/Liquid-Staking-Agg",
+      "current": false,
+      "kind": "project",
+      "order": 6,
+      "image": "/v2/project-images/liquid-staking-aggregator.png"
+    },
+    {
+      "id": "cmpqc6s440003ynsk2kc10cw4",
+      "slug": "panda-wallet",
+      "name": "Panda Wallet",
+      "role": "Full Stack Developer",
+      "when": "Dec 2022",
+      "blurb": "User-friendly Web3 wallet abstracting private keys with smart contracts, offering guardian wallets for easy recovery.",
+      "content": "",
+      "tags": [
+        "React",
+        "ethers.js",
+        "ChakraUI",
+        "EIP 4337"
+      ],
+      "live": "",
+      "code": "https://github.com/dark-circles-2022/panda-wallet",
+      "current": false,
+      "kind": "project",
+      "order": 4,
+      "image": "/v2/project-images/panda-wallet.png"
+    },
+    {
+      "id": "cmpqc6ssw0006ynsko3uzw1cv",
+      "slug": "shatranj",
+      "name": "Shatranj",
+      "role": "Full Stack Developer",
+      "when": "Nov 2021",
+      "blurb": "Chess dapp merging chess legacy with Web3, rewarding winners with unique, artsy chess NFTs for customization.",
+      "content": "",
+      "tags": [
+        "React",
+        "chess.js",
+        "moralis",
+        "infura",
+        "ERC721"
+      ],
+      "live": "",
+      "code": "https://github.com/GHODA-crypto/shatranj",
+      "current": false,
+      "kind": "project",
+      "order": 1,
+      "image": "/v2/project-images/shatranj.png"
+    },
+    {
+      "id": "cmpqc6sz30007ynskoafonrhf",
+      "slug": "marsmello",
+      "name": "Marsmello",
+      "role": "Web3 Engineer",
+      "when": "Aug 2021",
+      "blurb": "Decentralized Mars colonization game blending idle, open-world, strategy, economy, and simulation, a unique Web3 experience.",
+      "content": "",
+      "tags": [
+        "React",
+        "web3.js",
+        "NFT",
+        "Polygon",
+        "React Spring"
+      ],
+      "live": "https://marsmello.netlify.app/",
+      "code": "https://github.com/jayeshbhole/MarsMello",
+      "current": false,
+      "kind": "project",
+      "order": 0,
+      "image": "/v2/project-images/marsmello.png"
+    }
+  ],
+  "toolbox": [
+    {
+      "id": "1",
+      "name": "Frontend",
+      "items": [
+        "Javascript",
+        "Typescript",
+        "React",
+        "Next.js",
+        "TailwindCSS",
+        "React-Native"
+      ],
+      "order": 0
+    },
+    {
+      "id": "2",
+      "name": "Backend",
+      "items": [
+        "Python",
+        "FastAPI",
+        "Flask",
+        "Node.js",
+        "Express.js"
+      ],
+      "order": 1
+    },
+    {
+      "id": "3",
+      "name": "Database",
+      "items": [
+        "MongoDB",
+        "SQL",
+        "MySQL",
+        "Redis",
+        "PostgreSQL"
+      ],
+      "order": 2
+    },
+    {
+      "id": "4",
+      "name": "Web3",
+      "items": [
+        "ethers.js",
+        "wagmi",
+        "Solidity",
+        "Foundry"
+      ],
+      "order": 3
+    },
+    {
+      "id": "5",
+      "name": "Cloud",
+      "items": [
+        "Vercel",
+        "AWS",
+        "GCP",
+        "Docker"
+      ],
+      "order": 4
+    },
+    {
+      "id": "6",
+      "name": "Frameworks",
+      "items": [
+        "Electron",
+        "n8n",
+        "LangChain",
+        "Supabase"
+      ],
+      "order": 5
+    }
+  ],
+  "socials": [
+    {
+      "id": "1",
+      "key": "Github",
+      "val": "@the-pushh",
+      "href": "https://github.com/the-pushh",
+      "order": 0
+    },
+    {
+      "id": "2",
+      "key": "LinkedIn",
+      "val": "/in/the-pushh",
+      "href": "https://www.linkedin.com/in/the-pushh",
+      "order": 1
+    },
+    {
+      "id": "3",
+      "key": "Twitter/X",
+      "val": "@the_pushh",
+      "href": "https://twitter.com/the_pushh",
+      "order": 2
+    },
+    {
+      "id": "4",
+      "key": "Email",
+      "val": "me@thepushh.com",
+      "href": "mailto:me@thepushh.com",
+      "order": 3
+    },
+    {
+      "id": "5",
+      "key": "Instagram",
+      "val": "@the_pushh",
+      "href": "https://www.instagram.com/the_pushh/",
+      "order": 4
+    }
+  ],
+  "playlists": [
+    {
+      "id": "cmpqy5aq60007ynxocjcjhn77",
+      "spotifyId": "38dtB03Edatg3j5gazMi1j",
+      "name": "The Pink Floyd Experience",
+      "coverUrl": null,
+      "isDefault": false,
+      "tracks": []
+    },
+    {
+      "id": "cmpqy5b4a0008ynxo3ms4zrbo",
+      "spotifyId": "79k6Ro7BfRTQKfnFtgJAZk",
+      "name": "Dimension Shifting Rock",
+      "coverUrl": null,
+      "isDefault": false,
+      "tracks": []
+    },
+    {
+      "id": "cmpqy5bcb0009ynxo2kasdozd",
+      "spotifyId": "7dg2tOyOEqopjt4zqcogyW",
+      "name": "If you like Nirvana ",
+      "coverUrl": null,
+      "isDefault": false,
+      "tracks": []
+    },
+    {
+      "id": "cmpqy5bii000aynxoa7sdh1iz",
+      "spotifyId": "7CBtW9Mn4O0jJf6sGpwHL2",
+      "name": "Ain't no guitar like these",
+      "coverUrl": null,
+      "isDefault": true,
+      "tracks": []
+    },
+    {
+      "id": "cmpqy5bq3000bynxox61qdyce",
+      "spotifyId": "4c7WVJWWZGbiQAUsHFOKIM",
+      "name": "Should have died in '79",
+      "coverUrl": null,
+      "isDefault": false,
+      "tracks": []
+    },
+    {
+      "id": "cmpqy5bz3000cynxo57vioww5",
+      "spotifyId": "1vIYoXFZf5jTHkDUXFlwuA",
+      "name": "Gazals Therapy",
+      "coverUrl": null,
+      "isDefault": false,
+      "tracks": []
+    },
+    {
+      "id": "cmpqy5c5b000dynxok04wd3ic",
+      "spotifyId": "7KM1nzfWcqeIrN7LuwWRmy",
+      "name": "Smoother than a que ball",
+      "coverUrl": null,
+      "isDefault": false,
+      "tracks": []
+    }
+  ]
+}

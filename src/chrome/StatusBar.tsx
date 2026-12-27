@@ -118,6 +118,9 @@ export default function StatusBar({ status, calUrl, email }: Props) {
         <a href="/v1/" className="sb-item sb-btn" title="View v1 portfolio" target="_blank" rel="noopener noreferrer" onClick={() => window.dispatchEvent(new CustomEvent("pause-music"))}>
           v1 <ArrowUpRight size={11} weight="bold" style={{ display: "inline", verticalAlign: "middle" }} />
         </a>
+        <a href="/v2/" className="sb-item sb-btn" title="View v2 portfolio" target="_blank" rel="noopener noreferrer" onClick={() => window.dispatchEvent(new CustomEvent("pause-music"))}>
+          v2 <ArrowUpRight size={11} weight="bold" style={{ display: "inline", verticalAlign: "middle" }} />
+        </a>
 
         <span className="sb-item sb-time">{time}</span>
       </div>

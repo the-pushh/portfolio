@@ -46,7 +46,7 @@ function App() {
 					background: '#FEACD6', color: '#000',
 					fontWeight: 600, fontSize: '12px', textDecoration: 'none',
 					transition: 'opacity .15s',
-				}}>go to v2 →</a>
+				}}>go to v3 →</a>
 			</div>
 			<div style={{ height: '37px', flexShrink: 0 }} />
 			<TopBar />
