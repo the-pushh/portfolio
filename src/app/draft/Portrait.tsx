@@ -94,7 +94,7 @@ export default function Portrait() {
 
   useEffect(() => {
     const sheet = canvas.current!, gl = sheet.getContext("webgl2", { premultipliedAlpha: true, antialias: false });
-    if (!gl) return;
+    if (!gl) { sheet.dataset.ready = ""; return; }
     const slot = sheet.parentElement!.querySelector<HTMLElement>(".v3-slot")!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = new AbortController(), { signal } = stop;
     const heat = new Heat();
@@ -187,7 +187,9 @@ export default function Portrait() {
       load(2, "noise", NOISE, NOISE, bytes.slice(0, start), gl.NEAREST, gl.REPEAT);
       began = performance.now();
       wake();
-    }).catch((error) => { if (!signal.aborted) console.error(error); });
+    }).catch((error) => { if (!signal.aborted) console.error(error); }).finally(() => { sheet.dataset.ready = ""; });
+    // The wind blows in when the loading screen leaves, not behind it.
+    addEventListener("open", () => { if (began) { began = performance.now(); wake(); } }, { signal });
 
     // The other version, drawn before the browser takes its picture of the page.
     addEventListener("look", () => { cancelAnimationFrame(frame); fit(); draw(performance.now()); }, { signal });

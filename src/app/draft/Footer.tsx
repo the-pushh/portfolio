@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Clover from "./Clover";
+import { useEffect, useRef, useState } from "react";
+import Dusk from "./Dusk";
 import Ink from "./Ink";
-import { Fleuron, Logo } from "./Logo";
+import { Fleuron, Mark } from "./Logo";
 import { socials } from "./letter";
 
 const Out = () => <svg viewBox="0 0 12 12" aria-hidden><path d="M2 10 10 2M4 2h6v6" /></svg>;
@@ -16,6 +16,14 @@ export default function Footer() {
     const timer = setInterval(tick, 20000);
     return () => clearInterval(timer);
   }, []);
+  // The letters come out of the hh when the logo gets into view, like on the loading screen.
+  const sign = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const logo = sign.current!;
+    const seen = new IntersectionObserver(([entry]) => logo.classList.toggle("tucked", !entry.isIntersecting), { threshold: 0.45 });
+    seen.observe(logo);
+    return () => seen.disconnect();
+  }, []);
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 2000);
@@ -26,7 +34,6 @@ export default function Footer() {
 
   return (
     <footer className="v3-foot" data-aside="Write to him. I only answer to fish.">
-      <Clover />
       <div className="v3-hello">
         <div>
           <h2><Ink>Say hello<Fleuron /></Ink></h2>
@@ -48,11 +55,12 @@ export default function Footer() {
         </ol>
         <div className="v3-more">
           <a href="/resume" target="_blank">Résumé<Out /></a>
+          <span>Earlier versions:<a href="/v1">the first</a><a href="/v2">the second</a></span>
         </div>
       </div>
-      <div className="v3-colophon">
-        <Logo />
-        <span>Earlier versions:<a href="/v1">the first</a><a href="/v2">the second</a></span>
+      <div className="v3-sign-off">
+        <Dusk />
+        <div className="v3-mark" ref={sign} role="img" aria-label="ThePushh"><Mark /></div>
       </div>
     </footer>
   );

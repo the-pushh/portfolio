@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // Traced from the ThePushh logo files. The flower is cut out of its letter so it can open on its own.
 const LETTERS: [number, string][] = [
   [0, "M139 312L162 194H360Q419 194 505 179V341C518 318 548 297 583 297C622 297 643 320 643 362V481Q643 520 676 531H542Q569 525 569 492V375C569 342 559 327 538 327C519 327 505 343 505 367V490Q505 524 531 531H402Q435 523 435 484V279C435 229 406 205 352 202V449Q352 516 397 531H217Q264 517 264 449V203Q190 217 139 312Z"],
@@ -8,7 +10,7 @@ const LETTERS: [number, string][] = [
   [16, "M1511 209L1618 179V345C1630 320 1662 297 1695 297C1733 297 1756 322 1756 365V359Q1756 381 1769 381Q1781 381 1781 359V273Q1781 220 1746 209L1852 179V345C1865 320 1896 297 1930 297C1970 297 1998 321 1998 365V477Q1998 521 2038 531H1655Q1682 526 1682 492V375C1682 346 1674 330 1653 330C1632 330 1618 346 1618 374V490Q1618 524 1644 531H1514Q1546 523 1546 484V273Q1546 220 1511 209ZM1852 374V487Q1852 522 1885 522Q1919 522 1919 487V375C1919 346 1910 330 1889 330C1868 330 1852 346 1852 374Z"],
 ];
 const FLOWER = "M1768 437.14C1776.3 427.06 1775.71 408.08 1789.35 396.22C1804.17 383.18 1827.3 392.07 1827.3 412.23C1827.3 431.8 1810.7 435.95 1796.46 440.11Q1785.79 443.07 1779.86 449ZM1779.86 449C1789.94 457.3 1808.92 456.71 1820.78 470.35C1833.82 485.17 1824.93 508.3 1804.77 508.3C1785.2 508.3 1781.05 491.7 1776.89 477.46Q1773.93 466.79 1768 460.86ZM1768 460.86C1759.7 470.94 1760.29 489.92 1746.65 501.78C1731.83 514.82 1708.7 505.93 1708.7 485.77C1708.7 466.2 1725.3 462.05 1739.54 457.89Q1750.21 454.93 1756.14 449ZM1756.14 449C1746.06 440.7 1727.08 441.29 1715.22 427.65C1702.18 412.83 1711.07 389.7 1731.23 389.7C1750.8 389.7 1754.95 406.3 1759.11 420.54Q1762.07 431.21 1768 437.14Z";
-export const PETAL = "M0-20C14-37 13-69 36-89C61-111 100-96 100-62C100-29 72-22 48-15Q30-10 20 0Z";
+const PETAL = "M0-20C14-37 13-69 36-89C61-111 100-96 100-62C100-29 72-22 48-15Q30-10 20 0Z";
 
 /** The wordmark, in whatever color the text around it has. */
 export function Logo() {
@@ -17,6 +19,28 @@ export function Logo() {
       {LETTERS.map(([x, d]) => <path key={d} transform={`translate(${x} 0)`} fillRule="evenodd" d={d} />)}
       <g transform="translate(16 0)"><path className="v3-bloom" d={FLOWER} fill="var(--paper)" /></g>
     </svg>
+  );
+}
+
+const LEFT = [139, 653, 848, 1132, 1373]; // where the letters before the hh start
+const BOX = { viewBox: "139 179 1915 362", "aria-hidden": true } as const;
+
+/** The wordmark in loose pieces, so it can move: 5 letters, the flower, and the hh the flower is cut out of. */
+export function Mark() {
+  return (
+    <>
+      <span className="v3-letters">
+        {LETTERS.slice(0, 5).map(([x, d], i) => (
+          // How far each letter goes to hide behind the hh, as a share of the whole width.
+          <svg key={d} {...BOX} style={{ "--far": `${((1590 - LEFT[i]) / 1915) * 100}%` } as CSSProperties}><path transform={`translate(${x} 0)`} fillRule="evenodd" d={d} /></svg>
+        ))}
+      </span>
+      <svg className="v3-seed" {...BOX}><path transform="translate(16 0)" d={FLOWER} /></svg>
+      <span className="v3-hh">
+        <svg {...BOX}><path transform={`translate(${LETTERS[5][0]} 0)`} fillRule="evenodd" d={LETTERS[5][1]} /></svg>
+        <svg className="v3-seed v3-cut" {...BOX}><path transform="translate(16 0)" d={FLOWER} /></svg>
+      </span>
+    </>
   );
 }
 

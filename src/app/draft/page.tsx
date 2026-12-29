@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Libre_Baskerville } from "next/font/google";
+import Loader from "./Loader";
 import Hero from "./Hero";
 import Folders from "./Folders";
 import Projects from "./Projects";
@@ -23,6 +24,7 @@ export default function DraftPage() {
   return (
     <main className={`v3 ${baskerville.variable}`} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("look")==="liquid")document.currentScript.parentElement.dataset.look="liquid"}catch{}` }} />
+      <Loader />
       <Drift />
       <Hero />
       <Folders />
