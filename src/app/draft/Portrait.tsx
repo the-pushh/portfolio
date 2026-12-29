@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-// The portrait is a drawing, not a photo: portrait.bin holds about 11,000 dots (skin, shirt, lenses)
-// and 600 strokes (hair, frames), so every mark can move by itself.
+// The portrait is a drawing, not a photo: portrait.bin holds about 8,000 dots (skin, shirt, lenses)
+// and 800 strokes (hair, frames, mask), so every mark can move by itself.
 // These numbers are the feel of it.
 const REACH = 120; // px around the cursor that moves
 const COMB = 0.5; // how far a mark is carried along with the cursor
@@ -14,14 +14,14 @@ const WIND = 5; // px the loose ends of the hair drift
 const DRAWN = 2600; // ms it takes to draw itself
 
 // Where the figure sits inside its own drawing.
-const W = 1422, TOP = 275, H = 1926, TRAIL = 14;
+export const W = 1422, TOP = 275, H = 1926, TRAIL = 14;
 
 const MARK = `#version 300 es
 in vec2 corner;
 in vec4 a, b; // x, y, radius, place in the drawing order
 uniform vec2 size;
 uniform vec3 at; // left, top, scale
-uniform float time, drawn, gone, under;
+uniform float time, drawn, gone;
 uniform vec4 drops[${TRAIL}]; // x, y, carried x, carried y
 uniform float wet[${TRAIL}];
 out vec2 p;
@@ -45,7 +45,7 @@ vec3 place(vec4 m, bool alone) {
   float off = smoothstep(0., 1., gone * 1.7 - (1. - m.y / ${H}.) * .7);
   q += off * vec2(alone ? sin(n * 40.) * 90. : (n - .5) * 240., 60. + n * 260.);
   float grow = smoothstep(0., .22, drawn * 1.22 - m.w);
-  return vec3(q, m.z * at.z * grow * (1. - off * .75) * (1. + ${SWELL} * min(swell, 1.)) + under * grow * (1. - off) * 9. * at.z);
+  return vec3(q, m.z * at.z * grow * (1. - off * .75) * (1. + ${SWELL} * min(swell, 1.)));
 }
 void main() {
   bool single = a.xy == b.xy;
@@ -91,11 +91,20 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio, c = at.xy + vec2(720., 820.) * at.z;
   float reach = spread * at.z, d = distance(p, c) / reach;
   float a = max(rings(p, c, 8.), rings(p, c + lean, 8.24)) * smoothstep(1., .45, d) * .34;
-  a *= smoothstep(0., .2, drawn * 1.3 - d) * (1. - gone);
+  // The rings thin out before they reach the figure, so nothing has to be cut out of them.
+  vec2 q = (p - at.xy) / at.z;
+  float near = min(length((q - vec2(740., 800.)) / vec2(600., 610.)), length((q - vec2(740., 1900.)) / vec2(860., 700.)));
+  a *= smoothstep(.85, 1.75, near) * smoothstep(0., .2, drawn * 1.3 - d) * (1. - gone);
   color = vec4(ink * a, a);
 }`;
 
-function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+/** Where the figure stands: on the right of a wide page, along the bottom of a phone. */
+export function stand(w: number, h: number) {
+  const wide = w > 720, scale = wide ? Math.min((h * 0.95) / (H - TOP), (w * 0.56) / W) : Math.min((w * 1.16) / W, (h * 0.56) / (H - TOP));
+  return { wide, scale, left: wide ? w - W * scale : (w - W * scale) / 2, top: h - H * scale + 8 };
+}
+
+export function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()!;
   gl.bindAttribLocation(program, 0, "corner");
   gl.bindAttribLocation(program, 1, "a");
@@ -146,7 +155,7 @@ export default function Portrait() {
 
     const marks = build(gl, MARK, FILL), rings = build(gl, SHEET, RINGS);
     const css = getComputedStyle(sheet), rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
-    const ink = rgb("--ink"), paper = rgb("--paper");
+    const ink = rgb("--ink");
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -169,9 +178,7 @@ export default function Portrait() {
         drops.set([drop.x, drop.y, drop.dx * COMB, drop.dy * COMB], i * 4);
         wet[i] = Math.min(1, age * 8) * (1 - age) * (1 - age);
       });
-      // On a wide page the figure stands on the right, on the bottom edge. On a phone it fills the bottom.
-      const wide = w > 720, scale = wide ? Math.min((h * 0.95) / (H - TOP), (w * 0.56) / W) : Math.min((w * 1.16) / W, (h * 0.56) / (H - TOP));
-      const left = wide ? w - W * scale : (w - W * scale) / 2, top = h - H * scale + 8;
+      const { wide, scale, left, top } = stand(w, h);
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -195,12 +202,8 @@ export default function Portrait() {
       gl.uniform1f(marks.at("gone"), gone);
       gl.uniform4fv(marks.at("drops"), drops);
       gl.uniform1fv(marks.at("wet"), wet);
-      // First the paper the figure is printed on, so the rings stay behind it. Then the ink.
-      for (const [under, color] of [[1, paper], [0, ink]] as const) {
-        gl.uniform1f(marks.at("under"), under);
-        gl.uniform3f(marks.at("ink"), ...color);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
-      }
+      gl.uniform3f(marks.at("ink"), ...ink);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
       if (visible && !calm) frame = requestAnimationFrame(draw);
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
