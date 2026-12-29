@@ -54,16 +54,6 @@ void main() {
   color = vec4(mix(paper * solid, ink, shade), max(solid, shade));
 }`;
 
-/** Where the figure sits: off the grid, in front of the big word. */
-function stand(w: number, h: number) {
-  const wide = w > 720, tall = H - TOP;
-  const scale = wide ? Math.min((h * 0.475) / tall, (w * 0.28) / W) : Math.min((w * 0.58) / W, (h * 0.31) / tall);
-  // The top of the small letters in "heavy". The sweater overlaps it a little.
-  const letters = h - 0.625 * (wide ? Math.min(w * 0.34, innerHeight * 0.56) : w * 0.37);
-  const middle = { x: w * (wide ? 0.56 : 0.54), y: letters - tall * scale * 0.36 };
-  return { scale, left: middle.x - (W * scale) / 2, top: middle.y - (TOP + tall / 2) * scale };
-}
-
 function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()!;
   gl.bindAttribLocation(program, 0, "corner");
@@ -85,6 +75,7 @@ export default function Bitmap() {
   useEffect(() => {
     const sheet = canvas.current!, gl = sheet.getContext("webgl2", { premultipliedAlpha: true, antialias: false });
     if (!gl) return;
+    const slot = sheet.parentElement!.querySelector<HTMLElement>(".v3-slot")!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = new AbortController(), { signal } = stop;
     type Drop = { x: number; y: number; dx: number; dy: number; born: number };
     let trail: Drop[] = [], last: { x: number; y: number; t: number } | null = null;
@@ -110,7 +101,7 @@ export default function Bitmap() {
         drops.set([drop.x, drop.y, drop.dx * 0.55, drop.dy * 0.55], i * 4);
         wet[i] = Math.min(1, age * 8) * (1 - age) * (1 - age);
       });
-      const { scale, left, top } = stand(w, h);
+      const scale = slot.offsetWidth / W, left = slot.offsetLeft, top = slot.offsetTop - TOP * scale;
       gl.uniform2f(at("size"), w, full);
       gl.uniform3f(at("at"), left, top, scale);
       gl.uniform3f(at("ink"), ...ink);
