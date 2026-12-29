@@ -3,13 +3,16 @@
 import { useEffect, useRef } from "react";
 
 // The portrait is a bitmap: a tone for every cell, turned into ink or paper by an 8 by 8 Bayer grid.
-// Behind it there is only 1 thing: straight lines that all meet at the eyes.
+// The turtleneck is drawn in lines, and the same lines are the page behind it.
 const W = 1422, TOP = 275, H = 1926; // where the figure sits inside its own picture
 const COLUMNS = 300, ROWS = 348, TRAIL = 14; // the size of tone.bin
 const REACH = 110; // px around the cursor that smears
 const DRY = 1.3; // seconds until it settles
-const STEP = 0.3; // how far apart the lines are
-const LINES = 10; // lines on each side of the middle one
+const COLLAR = "17."; // ribs in the collar
+const RIBS = "56."; // ribs over the shoulders
+const NECK = "1362."; // the height the shoulders fall from
+const REACHES = "8."; // how far they carry before they drop
+const SHOULDER = "1.1161"; // where the cloth ends
 const DRAWN = 2600; // ms it takes to come up
 
 const SHEET = `#version 300 es
@@ -19,7 +22,7 @@ const DITHER = `#version 300 es
 precision highp float;
 uniform vec2 size;
 uniform vec3 at, ink; // at: left, top, scale
-uniform float ratio, drawn, gone, cell, hero;
+uniform float ratio, time, drawn, gone, cell, hero;
 uniform vec4 drops[${TRAIL}];
 uniform float wet[${TRAIL}];
 uniform sampler2D tone;
@@ -31,35 +34,64 @@ float bayer(ivec2 c) {
   return (float(v) + .5) / 64.;
 }
 
+// The turtleneck. Ribs run down the collar, over the shoulders and out across the page as 1 piece of cloth.
+float fold(vec2 m) {
+  float t = time * .12;
+  return sin(m.x * .0042 + m.y * .0016 + t) * .6 + sin(m.x * .0023 - m.y * .0051 - t * .8 + 1.7) * .5 + sin(m.x * .0091 + m.y * .0033 + t * .6 + sin(m.y * .006)) * .22;
+}
+float knit(vec2 m, float grain) {
+  float x = m.x - 738., side = abs(x), hem = 1655. - 235. * pow(side / 296., 2.2);
+  float rib, tone, inside = 1.;
+  if (m.y > 1180. && side < 292. - 26. * smoothstep(1420., 1330., m.y) && m.y < hem) {
+    // The collar is a cylinder, so the ribs crowd towards its sides.
+    float turn = asin(clamp(x / 296., -1., 1.));
+    float crease = 1520. - 120. * pow(side / 296., 2.);
+    rib = turn * ${COLLAR};
+    tone = .66 + .2 * smoothstep(.5, 1.5, abs(turn)) + .34 * smoothstep(70., 0., m.y - 1468. + 215. * pow(side / 290., 2.)) + .3 * smoothstep(26., 0., hem - m.y);
+    tone -= .22 * smoothstep(30., 0., abs(m.y - crease - 40.));
+  } else {
+    float away = max(side - 240., 0.) / 1800.;
+    float lift = fold(m) * mix(5., 92., smoothstep(0., .5, away));
+    vec2 n = vec2(side, m.y + lift - ${NECK});
+    // In front the ribs hang almost straight. Towards the shoulders they swing out and run level.
+    float turn = atan(side / pow(side + 150., .49) * ${REACHES}, n.y + 250. * smoothstep(470., 0., side));
+    inside = step(turn, ${SHOULDER}) * step(1180., m.y);
+    rib = turn * ${RIBS};
+    float slope = fold(m + vec2(14., 22.)) - fold(m - vec2(14., 22.));
+    tone = mix(.5, .2, smoothstep(0., .34, away)) + slope * 1.5 * smoothstep(.04, .4, away) + .25 * smoothstep(60., 0., m.y - hem) * smoothstep(400., 290., side);
+  }
+  float width = fwidth(rib), near = abs(fract(rib) - .5) * 2.;
+  // Where ribs get closer than the screen can draw, they turn into the same pixels as the face.
+  float inked = clamp(max(tone, min(width * 1.1, .62)), 0., .96);
+  float line = clamp((inked - (1. - near)) / max(width * 2., .001) + .5, 0., 1.);
+  return inside * mix(line, step(grain, inked), step(grain, smoothstep(.3, .52, width) * smoothstep(1000., 420., side))) * smoothstep(0., .25, drawn * 1.25 - side / 2400.);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio;
   ivec2 c = ivec2(floor(p / cell));
   vec2 here = (vec2(c) + .5) * cell, q = here;
+  vec2 pull = vec2(0.);
   float swell = 0.;
   for (int i = 0; i < ${TRAIL}; i++) {
     vec2 d = here - drops[i].xy;
     float f = wet[i] * exp(-dot(d, d) / ${(REACH * REACH * 0.4).toFixed(1)});
     q -= drops[i].zw * f;
+    vec2 e = p - drops[i].xy;
+    pull += (drops[i].zw + e / (length(e) + 40.) * 26.) * wet[i] * exp(-dot(e, e) / 9000.);
     swell += f;
   }
 
   vec2 m = (q - at.xy) / at.z, uv = vec2(m.x / ${W}., (m.y - ${TOP}.) / ${H - TOP}.);
   vec2 t = uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1. ? texture(tone, uv).rg : vec2(0.);
 
-  // The lines: evenly spaced along the bottom of the page, and all aimed at the eyes.
-  vec2 eyes = at.xy + vec2(745., 940.) * at.z, away = p - eyes;
-  float slope = away.x / max(away.y, 1.), nth = slope / ${STEP}, off = abs(fract(nth) - .5);
-  float gap = (.5 - off) * ${STEP} * max(away.y, 0.) / sqrt(1. + slope * slope);
-  float line = clamp((.5 - gap) * ratio + .5, 0., 1.) * step(1., away.y) * step(abs(nth), ${LINES}.5);
-  line *= smoothstep(300., 760., length(away) / at.z) * smoothstep(0., .5, drawn * 1.5 - length(away) / size.x);
   float d = distance(here, at.xy + vec2(720., 760.) * at.z) / at.z;
 
-  float solid = t.g * (1. - smoothstep(.78, 1., here.y / hero));
-  float v = t.r * solid + .16 * min(swell, 1.) * t.g;
-  v *= smoothstep(0., .35, drawn * 1.35 - d / 2600.) * (1. - smoothstep(.55, 1., gone));
+  float v = t.r * t.g + .16 * min(swell, 1.) * t.g;
+  v *= smoothstep(0., .35, drawn * 1.35 - d / 2600.);
   // Leaving the page, the picture thins into grain from the bottom up.
   v *= 1. - smoothstep(0., .75, gone * 1.9 - (1. - uv.y) * .9);
-  float on = step(bayer(c), v - .008), shade = max(on, line * (1. - smoothstep(0., .4, t.g * (1. - smoothstep(.8, 1.05, here.y / hero)))) * .5 * (1. - smoothstep(1.12, 1.33, here.y / hero)));
+  float shade = max(step(bayer(c), v - .008), knit((p - pull - at.xy) / at.z, bayer(c)) * (1. - smoothstep(.02, .3, t.g)) * (1. - smoothstep(1.02, 1.3, here.y / hero)));
   color = vec4(ink * shade, shade);
 }`;
 
@@ -119,6 +151,7 @@ export default function Bitmap() {
       gl.uniform3f(at("at"), left, top, scale);
       gl.uniform3f(at("ink"), ...ink);
       gl.uniform1f(at("ratio"), ratio);
+      gl.uniform1f(at("time"), calm ? 0 : now / 1000);
       gl.uniform1f(at("drawn"), 1 - Math.pow(1 - drawn, 1.6));
       gl.uniform1f(at("gone"), calm ? 0 : Math.min(1, Math.max(0, (scrollY / h - 0.1) / 0.85)));
       gl.uniform1f(at("cell"), Math.max(1, Math.round((W * scale * ratio) / 270)) / ratio);
@@ -126,8 +159,7 @@ export default function Bitmap() {
       gl.uniform4fv(at("drops"), drops);
       gl.uniform1fv(at("wet"), wet);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      // Nothing moves on its own, so it only draws while something changes.
-      if (visible && !calm && (drawn < 1 || trail.length)) frame = requestAnimationFrame(draw);
+      if (visible && !calm) frame = requestAnimationFrame(draw);
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
 
