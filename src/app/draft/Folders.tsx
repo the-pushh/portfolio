@@ -237,7 +237,7 @@ export default function Folders() {
     };
 
     const render = (moving: number) => {
-      const near = Math.min(LAST, Math.max(0, Math.round(at))), off = at - near;
+      const near = Math.min(LAST, Math.max(0, Math.round(at))), off = Math.min(at, LAST) - near; // the last one stays open: Projects.tsx takes sheets out of it
       const low = Math.min(LAST, Math.max(0, Math.floor(at))), position = Math.min(LAST, low + travel(Math.max(0, at - low)));
       // It closes over the first half of the way and the next one opens over the second half. Lifting off and folding shut overlap.
       const open = 1 - Math.min(1, Math.max(0, (Math.abs(off) - REST) / (0.5 - REST)));

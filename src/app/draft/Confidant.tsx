@@ -42,8 +42,8 @@ export default function Confidant() {
       frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.2 ? requestAnimationFrame(tick) : 0;
     };
     const point = (e: PointerEvent) => {
-      // He steps below a headline you're playing with, and keeps quiet.
-      const ink = (e.target as Element).closest?.(".v3-ink")?.getBoundingClientRect();
+      // He steps below a headline or a picture you're playing with, and keeps quiet.
+      const ink = (e.target as Element).closest?.(".v3-ink, .v3-print")?.getBoundingClientRect();
       if (ink) { clearTimeout(quiet); setOn(false); } else wait();
       if (!follows || e.pointerType !== "mouse") return;
       tx = Math.min(innerWidth - 70, e.clientX + 22);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Libre_Baskerville } from "next/font/google";
 import Hero from "./Hero";
 import Folders from "./Folders";
+import Projects from "./Projects";
 import Confidant from "./Confidant";
 import "./draft.css";
 
@@ -21,8 +22,9 @@ export default function DraftPage() {
       <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("look")==="liquid")document.currentScript.parentElement.dataset.look="liquid"}catch{}` }} />
       <Hero />
       <Folders />
+      <Projects />
       <section className="v3-next">
-        <p>Projects go here, then the door to the listening room.</p>
+        <p>The door to the listening room goes here.</p>
       </section>
       <Confidant />
     </main>
