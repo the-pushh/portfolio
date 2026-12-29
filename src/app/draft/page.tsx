@@ -5,7 +5,7 @@ import Folders from "./Folders";
 import Confidant from "./Confidant";
 import "./draft.css";
 
-export const metadata: Metadata = { title: "ThePushh, v3 draft", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "ThePushh, v3 draft", icons: { icon: "/draft/icon.svg", apple: "/draft/apple-touch-icon.png" }, robots: { index: false, follow: false } };
 
 const baskerville = Libre_Baskerville({
   subsets: ["latin"],

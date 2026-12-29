@@ -3,19 +3,20 @@
 import { useState } from "react";
 import Ink from "./Ink";
 import Bitmap from "./Bitmap";
+import { Fleuron, Logo } from "./Logo";
 
-// Draft only: 4 layouts of the same words and portrait. Each one lives in draft.css.
-const LAYOUTS = ["floor", "through", "weights", "steps"] as const;
+// Draft only: the logo loud, or the logo quiet. Each layout lives in draft.css.
+const LAYOUTS = ["poster", "through"] as const;
 
 export default function Hero() {
-  const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>("steps");
+  const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>("poster");
   return (
     <header className={`v3-hero ${layout}`} data-aside="Go on, mess up the hair.">
-      <p className="v3-brand">The<em>Pushh</em></p>
+      <div className="v3-brand"><Logo /></div>
       <h1 key={`${layout} words`}>
         <Ink forms>
           <span className="v3-line"><span>I make </span><span className="v3-heavy">heavy </span></span>
-          <span className="v3-line"><span>things feel </span><em>light.</em></span>
+          <span className="v3-line"><span>things feel </span><em>light</em><Fleuron /></span>
         </Ink>
       </h1>
       <div className="v3-hello">

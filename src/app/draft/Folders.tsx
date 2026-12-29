@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Ink from "./Ink";
+import { Fleuron } from "./Logo";
 import { jobs } from "./jobs";
 
 const LAST = jobs.length - 1, LEAD = 0.45, SPAN = LAST + LEAD * 2;
@@ -96,7 +97,7 @@ export default function Folders() {
                   {sheet && <><b>{sheet.title}</b><span>{sheet.text}</span></>}
                 </div>
               ))}
-              <div className="v3-flap"><div className="v3-label"><b>{job.company}</b>{job.when}</div></div>
+              <div className="v3-flap"><Fleuron /><div className="v3-label"><b>{job.company}</b>{job.when}</div></div>
             </div>
           ))}
         </div>
