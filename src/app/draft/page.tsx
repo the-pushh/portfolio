@@ -17,7 +17,8 @@ const baskerville = Libre_Baskerville({
 
 export default function DraftPage() {
   return (
-    <main className={`v3 ${baskerville.variable}`}>
+    <main className={`v3 ${baskerville.variable}`} suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("look")==="liquid")document.currentScript.parentElement.dataset.look="liquid"}catch{}` }} />
       <Hero />
       <Folders />
       <section className="v3-next">

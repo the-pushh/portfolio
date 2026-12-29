@@ -15,21 +15,30 @@ const CREDITS = [
 ];
 
 export default function Hero() {
-  const [look, setLook] = useState<Look>("print");
-  // Draft only: a switch between the 2 looks. The colors for each are in draft.css.
-  const wear = (next: Look) => { document.documentElement.dataset.look = next; setLook(next); };
-  useEffect(() => () => { delete document.documentElement.dataset.look; }, []);
+  // Light unless the visitor picked purple last time. page.tsx applies that choice before the first paint.
+  const [look, setLook] = useState<Look | null>(null);
+  const page = () => document.querySelector<HTMLElement>(".v3")!;
+  const wear = (next: Look) => {
+    page().dataset.look = next;
+    setLook(next);
+    try { localStorage.setItem("look", next); } catch { /* storage is blocked: the choice lasts for this visit */ }
+  };
+  useEffect(() => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("look"); } catch { /* same */ }
+    const next = saved === "liquid" ? "liquid" : "print";
+    page().dataset.look = next;
+    setLook(next);
+  }, []);
   return (
     <header className="v3-hero" data-aside="Go on, mess up the hair.">
       <div className="v3-top">
         <Logo />
-        <div className="v3-looks" role="group" aria-label="Color version">
-          {(["print", "liquid"] as const).map((name, i) => <button key={name} type="button" aria-pressed={look === name} aria-label={i ? "Purple version" : "Paper version"} onClick={() => wear(name)}>{i + 1}</button>)}
-        </div>
+        <button className="v3-look" type="button" role="switch" aria-checked={look === "liquid"} aria-label="Purple version" onClick={() => wear(look === "liquid" ? "print" : "liquid")}><Fleuron /></button>
         <a href="#work">Work, 2022 to now</a>
       </div>
       <div className="v3-slot" />
-      <Portrait key={look} look={look} />
+      {look && <Portrait key={look} look={look} />}
       <h1>
         <Ink forms><span>I make heavy </span><span>things feel <em>light</em><Fleuron /></span></Ink>
       </h1>

@@ -9,7 +9,7 @@ export type Look = "print" | "liquid";
 const W = 1422, TOP = 250, H = 1926; // the part of the photo that face.bin holds, in photo pixels
 const COLUMNS = 548, ROWS = 646, NOISE = 128, TRAIL = 14; // what face.bin holds: noise, then the tone, then the figure's outline at half size
 const MIDDLE = 1005; // the height of the photo that stays in the middle of the band
-const REST = { print: 0.3, liquid: 0.4 }; // where the drag starts once it settles, as a share of the photo's width
+const REST = { print: 0.41, liquid: 0.52 }; // where the drag starts once it settles, as a share of the photo's width
 const REACH = 80; // px around the cursor that smears
 const DRY = 1.3; // seconds until it settles
 const DRAWN = 2600; // ms it takes to come into focus
