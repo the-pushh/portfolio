@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import PixelCat from "@/components/PixelCat";
+import Lenon from "./Lenon";
 
 const PAUSE = 1400, STAY = 5200;
 
 /** Lenon. Follows the cursor, hangs as a charm on touch screens, and speaks once per stop, only after you pause. On touch it waits for a tap. */
 export default function Confidant() {
   const root = useRef<HTMLDivElement>(null);
-  const [line, setLine] = useState("");
+  // The words stay while the bubble fades, so it never empties in front of you.
+  const [line, setLine] = useState(""), [on, setOn] = useState(false);
 
   useEffect(() => {
     const el = root.current!, follows = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -23,8 +24,9 @@ export default function Confidant() {
     const say = (text: string) => {
       told.add(text);
       setLine(text);
+      setOn(true);
       clearTimeout(hush);
-      hush = setTimeout(() => setLine(""), STAY);
+      hush = setTimeout(() => setOn(false), STAY);
     };
     const wait = () => {
       if (!follows) return;
@@ -42,14 +44,14 @@ export default function Confidant() {
     const point = (e: PointerEvent) => {
       // He steps below a headline you're playing with, and keeps quiet.
       const ink = (e.target as Element).closest?.(".v3-ink")?.getBoundingClientRect();
-      if (ink) { clearTimeout(quiet); setLine(""); } else wait();
+      if (ink) { clearTimeout(quiet); setOn(false); } else wait();
       if (!follows || e.pointerType !== "mouse") return;
-      tx = Math.min(innerWidth - 60, e.clientX + 22);
-      ty = Math.min(innerHeight - 60, ink ? ink.bottom + 14 : e.clientY + 24);
+      tx = Math.min(innerWidth - 70, e.clientX + 22);
+      ty = Math.min(innerHeight - 70, ink ? ink.bottom + 14 : e.clientY + 24);
       el.classList.toggle("left", e.clientX > innerWidth - 330);
       if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); }
     };
-    const scrolled = () => { setLine(""); wait(); };
+    const scrolled = () => { setOn(false); wait(); };
     const tap = () => { const text = here(); if (text) say(text); };
 
     el.classList.add(follows ? "follows" : "hangs");
@@ -70,8 +72,8 @@ export default function Confidant() {
 
   return (
     <div className="v3-confidant" ref={root}>
-      <button type="button" aria-label="Lenon, Pushkar's cat"><PixelCat size={34} /></button>
-      <p role="status" className={line ? "on" : ""}>{line}</p>
+      <button type="button" aria-label="Lenon, Pushkar's cat"><Lenon talking={on} /></button>
+      <p role="status" className={on ? "on" : ""}>{line}</p>
     </div>
   );
 }

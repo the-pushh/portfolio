@@ -1,12 +1,13 @@
 /* The v3 draft. Everything is scoped to pages that contain .v3, so the current site and the admin don't change. */
-html:has(.v3), body:has(.v3) { background: #e4e2dc; }
+/* 1 ink on 1 paper. The other 2 pairs are for choosing, and go away once we've picked. */
+html:has(.v3) { --paper: #dcd5c7; --ink: #191f38; }
+html:has(.v3)[data-palette="brown"] { --paper: #d4d0c8; --ink: #2f1d14; }
+html:has(.v3)[data-palette="black"] { --paper: #d0cfcb; --ink: #151515; }
+html:has(.v3), body:has(.v3) { background: var(--paper); }
 body:has(.v3)::before, body:has(.v3)::after { display: none; }
 
 .v3 {
-  --paper: #e4e2dc;
-  --ink: #191919;
-  --blue: #1f3fd6;
-  --accent: var(--blue);
+  --accent: var(--ink);
   color: var(--ink);
   background: var(--paper);
   font: 16px/1.7 var(--font-baskerville), Baskerville, Georgia, serif;
@@ -14,13 +15,14 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 }
 .v3 h1, .v3 h2, .v3 p { margin: 0; text-wrap: pretty; }
 .v3 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-.v3 button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.v3 button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* Hero */
 .v3-hero { position: relative; height: 100svh; min-height: 560px; }
 .v3-portrait { position: absolute; left: 0; top: 0; width: 100%; height: 135%; pointer-events: none; }
+.v3-brand { position: absolute; left: 6vw; top: 5svh; font-size: 26px; line-height: 1; letter-spacing: -0.03em; }
 .v3-hello { position: absolute; left: 6vw; top: 50%; transform: translateY(-50%); width: min(40vw, 620px); }
-.v3-hello h1 { font-size: clamp(38px, 5.2vw, 84px); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; color: var(--blue); margin: 18px 0 26px; text-wrap: balance; }
+.v3-hello h1 { font-size: clamp(38px, 5.2vw, 84px); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; color: var(--ink); margin: 18px 0 26px; text-wrap: balance; }
 .v3-hello p:last-child { max-width: 34ch; }
 
 /* Wet ink. The canvas only shows while it's wet, so the text is real type the rest of the time. */
@@ -51,37 +53,44 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 .v3-note { position: absolute; left: calc(50% + 2.5vw); top: 47%; width: min(36vw, 480px); transform: translateY(calc(-50% + var(--rise, 0px))); opacity: 0; z-index: 200; }
 .v3-note h2 { font-size: clamp(23px, 2.35vw, 36px); font-weight: 400; line-height: 1.25; letter-spacing: -0.02em; margin: 10px 0 12px; text-wrap: balance; }
 .v3-note p { font-size: 15px; }
-.v3-note .v3-when { color: var(--blue); }
+.v3-note .v3-when { color: var(--ink); }
 .v3-note .v3-role { font-style: italic; margin-bottom: 14px; }
 .v3-note .v3-number { margin-top: 18px; }
-.v3-number b { font-size: 26px; font-weight: 400; color: var(--blue); margin-right: 6px; }
+.v3-number b { font-size: 26px; font-weight: 400; color: var(--ink); margin-right: 6px; }
 
 .v3-time { position: absolute; left: 6vw; right: 6vw; bottom: 34px; height: 54px; border-top: 1px solid #bdbdb8; z-index: 210; }
 .v3-time span { position: absolute; bottom: 0; transform: translateX(-100%); font-size: 12px; color: #646461; }
 .v3 .v3-bar { position: absolute; top: calc(var(--row) * 10px); height: 10px; background: var(--color); opacity: 0.45; transition: opacity 0.25s; }
 .v3 .v3-bar::after { content: ""; position: absolute; inset: -8px 0; }
 .v3 .v3-bar[aria-current="true"], .v3 .v3-bar:hover { opacity: 1; }
-.v3-time i { position: absolute; top: -14px; width: 2px; height: 36px; background: var(--blue); pointer-events: none; }
+.v3-time i { position: absolute; top: -14px; width: 2px; height: 36px; background: var(--ink); pointer-events: none; }
 
 .v3-next { display: grid; place-items: center; min-height: 70svh; padding: 6vw; text-align: center; font-style: italic; color: #646461; }
 
 /* Lenon */
 .v3-confidant { position: fixed; z-index: 500; }
-.v3-confidant button { position: relative; display: block; line-height: 0; background: var(--paper); border-radius: 40%; box-shadow: 0 0 0 5px var(--paper); }
-.v3-confidant button::before, .v3-confidant button::after { content: ""; position: absolute; top: -5px; width: 11px; height: 12px; background: var(--blue); clip-path: polygon(0 0, 100% 100%, 0 100%); }
-.v3-confidant button::before { left: 3px; }
-.v3-confidant button::after { right: 7px; transform: scaleX(-1); }
-.v3-confidant p { position: absolute; left: 44px; top: 0; width: max-content; max-width: 230px; padding: 8px 13px; font-size: 13px; line-height: 1.5; font-style: italic; color: #fff; background: var(--blue); border-radius: 3px 12px 12px; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.v3-confidant button { position: relative; display: block; line-height: 0; }
+.v3-lenon { display: block; width: 46px; height: 46px; overflow: visible; }
+.v3-shades { transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.v3-lenon.talking .v3-shades { transform: translateY(9.5px) rotate(-3deg); transform-origin: 24px 24px; }
+.v3-confidant p { position: absolute; left: 56px; top: 4px; width: max-content; max-width: 230px; padding: 8px 13px; font-size: 13px; line-height: 1.5; font-style: italic; color: var(--paper); background: var(--ink); border-radius: 3px 12px 12px; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .v3-confidant p.on { opacity: 1; }
 .v3-confidant.follows { left: 0; top: 0; pointer-events: none; }
-.v3-confidant.follows.left p { left: auto; right: 44px; border-radius: 12px 3px 12px 12px; }
+.v3-confidant.follows.left p { left: auto; right: 56px; border-radius: 12px 3px 12px 12px; }
 .v3-confidant.hangs { right: 18px; top: 0; padding-top: 74px; transform-origin: top; animation: v3-sway 4.5s ease-in-out infinite; }
-.v3-confidant.hangs::before { content: ""; position: absolute; left: 15px; top: 0; width: 1px; height: 76px; background: var(--blue); }
-.v3-confidant.hangs p { left: auto; right: 44px; top: 78px; max-width: 200px; border-radius: 12px 3px 12px 12px; }
+.v3-confidant.hangs::before { content: ""; position: absolute; left: 23px; top: 0; width: 1px; height: 86px; background: var(--ink); }
+.v3-confidant.hangs p { left: auto; right: 56px; top: 78px; max-width: 200px; border-radius: 12px 3px 12px 12px; }
 @keyframes v3-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 
+/* Draft only: pick the ink. */
+.v3-palettes { position: fixed; left: 6vw; bottom: 26px; z-index: 400; display: flex; gap: 10px; }
+.v3 .v3-palettes button { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 1px var(--ink); opacity: 0.55; }
+.v3 .v3-palettes button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+
 @media (max-width: 720px) {
-  .v3-hello { left: 24px; right: 74px; top: 9svh; width: auto; transform: none; }
+  .v3-brand { left: 24px; top: 26px; font-size: 22px; }
+  .v3-palettes { left: 24px; bottom: 18px; }
+  .v3-hello { left: 24px; right: 74px; top: 72px; width: auto; transform: none; }
   .v3-hello h1 { margin: 12px 0 14px; }
   .v3-hello p:last-child { font-size: 14px; }
   .v3-stage { --size: min(52vw, 23svh); }

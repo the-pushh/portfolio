@@ -111,7 +111,7 @@ export default function Ink({ children, forms }: { children: ReactNode; forms?: 
     const prepare = () => {
       press ??= start(sheet);
       if (!press) return false;
-      const ratio = Math.min(2, devicePixelRatio || 1), style = getComputedStyle(el), now = [el.offsetWidth, el.offsetHeight, ratio, style.fontSize].join();
+      const ratio = Math.min(2, devicePixelRatio || 1), style = getComputedStyle(el), now = [el.offsetWidth, el.offsetHeight, ratio, style.fontSize, style.color].join();
       if (now === traced) return true;
       traced = now;
       const { gl, where } = press;
