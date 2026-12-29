@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Ink from "./Ink";
 
 const BLUE = "#1f3fd6", PAPER = "#f7f7f5", ANGLE = Math.PI / 6;
 
@@ -104,7 +105,7 @@ export default function Hero() {
       <canvas className="v3-figure" ref={figure} role="img" aria-label="Portrait of Pushkar in blue halftone" />
       <div className="v3-hello">
         <p>Pushkar Borkar</p>
-        <h1>I make heavy things feel light.</h1>
+        <h1><Ink>I make heavy things feel light.</Ink></h1>
         <p>Product engineer in Bangalore. The interface, the system under it, and the AI in between.</p>
       </div>
     </header>

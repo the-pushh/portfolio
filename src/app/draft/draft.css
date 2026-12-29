@@ -25,6 +25,12 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 .v3-hello h1 { font-size: clamp(38px, 5.2vw, 84px); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; color: var(--blue); margin: 18px 0 26px; text-wrap: balance; }
 .v3-hello p:last-child { max-width: 38ch; }
 
+/* Wet ink. The canvas only shows while it's wet, so the text is real type the rest of the time. */
+.v3-ink { position: relative; display: block; text-wrap: balance; }
+.v3-ink canvas { position: absolute; visibility: hidden; pointer-events: none; }
+.v3-ink.wet { -webkit-text-fill-color: transparent; }
+.v3-ink.wet canvas { visibility: inherit; }
+
 /* Folders */
 .v3-work { position: relative; }
 .v3-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --size: min(31vw, 46svh); }

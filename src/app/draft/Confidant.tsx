@@ -40,10 +40,12 @@ export default function Confidant() {
       frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.2 ? requestAnimationFrame(tick) : 0;
     };
     const point = (e: PointerEvent) => {
-      wait();
+      // He steps below a headline you're playing with, and keeps quiet.
+      const ink = (e.target as Element).closest?.(".v3-ink")?.getBoundingClientRect();
+      if (ink) { clearTimeout(quiet); setLine(""); } else wait();
       if (!follows || e.pointerType !== "mouse") return;
       tx = Math.min(innerWidth - 60, e.clientX + 22);
-      ty = Math.min(innerHeight - 60, e.clientY + 24);
+      ty = Math.min(innerHeight - 60, ink ? ink.bottom + 14 : e.clientY + 24);
       el.classList.toggle("left", e.clientX > innerWidth - 330);
       if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); }
     };

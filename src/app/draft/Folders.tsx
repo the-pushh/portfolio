@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import Ink from "./Ink";
 import { jobs } from "./jobs";
 
 const LAST = jobs.length - 1, LEAD = 0.45, SPAN = LAST + LEAD * 2;
@@ -102,7 +103,7 @@ export default function Folders() {
         {jobs.map((job) => (
           <article key={job.slug} className="v3-note">
             <p className="v3-when">{job.when}</p>
-            <h2>{job.headline}</h2>
+            <h2><Ink>{job.headline}</Ink></h2>
             <p className="v3-role">{job.role}, {job.company}</p>
             <p>{job.text}</p>
             <p className="v3-number"><b>{job.number}</b> {job.numberLabel}</p>
