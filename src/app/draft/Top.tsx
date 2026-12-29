@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ask } from "./Ask";
 import { Logo } from "./Logo";
-import { sections } from "./sections";
+import { useSections } from "./sections";
 
 export const Glass = () => <svg viewBox="0 0 12 12" aria-hidden><path d="M8.4 8.4 11 11M5 9.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" /></svg>;
 
 /** The header. It steps out of the way when you scroll down and comes back when you scroll up. */
 export default function Top() {
-  const bar = useRef<HTMLElement>(null), [here, setHere] = useState("");
+  const bar = useRef<HTMLElement>(null), [here, setHere] = useState(""), sections = useSections();
   useEffect(() => {
     let last = scrollY, turned = last, down = false;
     const scrolled = () => {
@@ -24,7 +24,7 @@ export default function Top() {
     scrolled();
     addEventListener("scroll", scrolled, { passive: true });
     return () => removeEventListener("scroll", scrolled);
-  }, []);
+  }, [sections]);
   return (
     <header className="v3-top" ref={bar}>
       <a href="#top" aria-label="ThePushh, back to the top"><Logo /></a>

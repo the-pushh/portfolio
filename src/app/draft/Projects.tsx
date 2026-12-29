@@ -5,6 +5,7 @@ import { DOOR } from "./door";
 import { bezier } from "./ease";
 import { BAYER, NOISE, TONES, build, density, dot, texture } from "./gl";
 import { projects } from "./projects";
+import { ROOMLESS } from "./sections";
 
 const LAST = projects.length - 1, BLANK = projects.length; // the blank sheet comes out too: it's the next one
 const ROOM = "https://my-listening-room.vercel.app";
@@ -151,7 +152,7 @@ export default function Projects() {
   useEffect(() => {
     const $ = <T extends HTMLElement>(what: string) => [...stage.current!.querySelectorAll<T>(what)];
     const rows = $("li"), [list] = $("ol"), [panel] = $(".v3-list"), [slot] = $<HTMLAnchorElement>(".v3-print"), [caption] = $(".v3-passing"), [way] = $(".v3-way"), [words] = $(".v3-door");
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = new AbortController(), { signal } = stop;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia(ROOMLESS), stop = new AbortController(), { signal } = stop;
     const page = track.current!.closest<HTMLElement>(".v3")!, root = document.documentElement, sheet = canvas.current!;
     const folder = page.querySelector<HTMLElement>(".v3-item:last-child");
     let at = NaN, speed = 0, frame = 0, before = 0, row = -1, passing = -1, loupe = 0, gust = 0, air = 0, spin = 0, playing = false, turning = 0, aside = "", lens: [number, number] | null = null, ready: ReturnType<typeof press> = null;
@@ -172,7 +173,7 @@ export default function Projects() {
 
     const wanted = () => {
       const u = -track.current!.getBoundingClientRect().top / innerHeight;
-      return Math.min(END, Math.max(-0.01, calm && u > 1.3 ? Math.max(1.3, u) + SKIP : u));
+      return Math.min(small.matches ? LISTED : END, Math.max(-0.01, calm && u > 1.3 ? Math.max(1.3, u) + SKIP : u));
     };
 
     const pick = (i: number) => {
@@ -398,15 +399,21 @@ export default function Projects() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, NOISE, NOISE, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(raw, 0, NOISE * NOISE));
       sheet.dataset.ready = "";
       wake();
-      for (const [i, file] of [...projects.map((p, k) => [k, `prints/${p.slug}`] as const).reverse(), [BLANK + 1, "room"] as const]) {
+      const load = async (i: number, file: string) => {
         const picture = await fetch(`/draft/${file}.webp`, { signal }).then((r) => { if (!r.ok) throw new Error(`${file}: ${r.status}`); return r.blob(); }).then((blob) => createImageBitmap(blob));
         await new Promise(requestAnimationFrame);
         if (signal.aborted) return;
         fill(i, picture);
         picture.close();
         wake();
-      }
+      };
+      for (let i = LAST; i >= 0; i--) await load(i, `prints/${projects[i].slug}`);
       sheet.dataset.ready = "all";
+      if (small.matches) await new Promise<void>((widened) => {
+        const check = () => { if (!small.matches) { small.removeEventListener("change", check); widened(); } };
+        small.addEventListener("change", check, { signal });
+      });
+      await load(BLANK + 1, "room");
     };
     const coming = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -424,7 +431,7 @@ export default function Projects() {
   }, []);
 
   return (
-    <section className="v3-projects" ref={track} aria-label="Projects" style={{ "--screens": END + 1, "--skip": SKIP, "--early": 1 + FOLDER } as CSSProperties}>
+    <section className="v3-projects" ref={track} aria-label="Projects" style={{ "--screens": END + 1, "--roomless": LISTED + 1, "--skip": SKIP, "--early": 1 + FOLDER } as CSSProperties}>
       <span className="v3-stop" id="projects" style={{ "--at": LANDED + 0.03 } as CSSProperties} />
       <span className="v3-stop" id="room" style={{ "--at": OPEN + 0.1 } as CSSProperties} />
       <div className="v3-table" ref={stage}>

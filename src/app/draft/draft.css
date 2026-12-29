@@ -384,3 +384,9 @@ html:has(.v3) { scroll-padding-top: 0; }
 @media (prefers-reduced-motion: reduce) { .v3-projects { height: calc((var(--screens) - var(--skip)) * 100vh); } .v3-arrow, .v3-list li, .v3 .v3-list button, .v3-list li > div, .v3-socials *, .v3-call, .v3-call *, .v3-mark *, .v3-top { transition: none !important; } .v3-ask * { animation: none !important; } .v3-stop { top: calc((var(--at) - var(--skip)) * 100vh); } }
 @media (prefers-reduced-motion: reduce) { .v3-stamp, .v3-stamp * { animation: none !important; } .v3-stamp > .v3-seed { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { html:has(.v3) { scroll-behavior: auto; } }
+
+/* No listening room on phones and tablets: the projects end with their list. Same line as ROOMLESS in sections.ts. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .v3-projects { --screens: var(--roomless) !important; }
+  .v3-way, .v3-door, #room { display: none; }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { sections } from "./sections";
+import { useSections } from "./sections";
 import type { ChatMessage } from "@/types";
 
 /** Calls Lenon, from anywhere on the page. */
@@ -25,7 +25,7 @@ function format(text: string, contact: ReactNode) {
 
 /** Lenon's panel: the search in the header, and the same chat as v2 (/api/chat). `/` or ⌘K opens it. */
 export default function Ask() {
-  const [open, setOpen] = useState(false), [said, setSaid] = useState<ChatMessage[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false), [said, setSaid] = useState<ChatMessage[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false), sections = useSections();
   const panel = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), talk = useRef<HTMLDivElement>(null), call = useRef<AbortController | null>(null);
 
   useEffect(() => {
