@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
-// How the ink behaves. These 4 numbers are the whole feel.
+// How the ink behaves. These 5 numbers are the whole feel.
 const REACH = 62; // px around the cursor that goes wet
 const SPREAD = 0.12; // how far the ink runs, as a share of the font size
 const SWELL = 0.24; // how much fatter the strokes get
 const DRY = 0.95; // seconds for the trail to set again
+const FORM = 1900; // ms for a headline to form when the page opens
 
 const TRAIL = 24, PAD = 48;
 
@@ -17,7 +18,7 @@ precision highp float;
 out vec4 color;
 uniform sampler2D text;
 uniform vec2 size;
-uniform float ratio, spread, time;
+uniform float ratio, spread, time, birth;
 uniform vec3 ink, drops[${TRAIL}];
 
 float noise(vec2 p) {
@@ -30,7 +31,7 @@ void main() {
     vec2 d = (p - drops[i].xy) / ${REACH.toFixed(1)};
     dry *= 1. - drops[i].z * exp(-dot(d, d) * 2.2);
   }
-  float wet = 1. - dry, a = textureLod(text, p / size, 0.).a;
+  float raw = clamp(birth * 1.5 - p.x / size.x * .5, 0., 1.), wet = max(1. - dry, raw), a = textureLod(text, p / size, 0.).a;
   if (wet > .01) {
     // Blur the letters, then cut the blur back to a hard edge: corners melt and close strokes join.
     vec2 q = p + vec2(noise(p * .045), noise(p.yx * .045 + 9.)) * wet * spread * .32;
@@ -43,7 +44,7 @@ void main() {
     }
     // Hairlines would drown in the blur, so a tighter reading of the letters is added back.
     float body = sum / all + .45 * wet * textureLod(text, q / size, level).a;
-    float edge = .5 - ${SWELL.toFixed(2)} * wet, soft = mix(.5, .035, smoothstep(0., .35, wet));
+    float edge = .5 - ${SWELL.toFixed(2)} * wet + raw * raw * .85, soft = mix(.5, .035, smoothstep(0., .35, wet));
     a = mix(a, smoothstep(edge - soft, edge + soft, body), smoothstep(.01, .12, wet));
   }
   color = vec4(ink * a, a);
@@ -75,16 +76,16 @@ function start(canvas: HTMLCanvasElement) {
 
 /** Copies the text exactly where the browser laid it out, letter by letter. */
 function trace(host: HTMLElement, width: number, height: number, ratio: number) {
-  const sheet = document.createElement("canvas"), box = host.getBoundingClientRect(), style = getComputedStyle(host);
+  const sheet = document.createElement("canvas"), box = host.getBoundingClientRect();
   sheet.width = width * ratio;
   sheet.height = height * ratio;
   const g = sheet.getContext("2d")!, range = document.createRange();
   g.scale(ratio, ratio);
-  g.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  const rise = g.measureText("H").fontBoundingBoxAscent;
   const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-    const letters = node.textContent!;
+    const letters = node.textContent!, style = getComputedStyle(node.parentElement!);
+    g.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const rise = g.measureText("H").fontBoundingBoxAscent;
     for (let i = 0; i < letters.length; i++) {
       if (!letters[i].trim()) continue;
       range.setStart(node, i);
@@ -96,8 +97,8 @@ function trace(host: HTMLElement, width: number, height: number, ratio: number) 
   return sheet;
 }
 
-/** Text that turns to wet ink under the cursor and dries back into type. It stays real text underneath. */
-export default function Ink({ children }: { children: string }) {
+/** Text that turns to wet ink under the cursor and dries back into type. It stays real text underneath. With `forms`, it also pools into letters when the page opens. */
+export default function Ink({ children, forms }: { children: ReactNode; forms?: boolean }) {
   const host = useRef<HTMLSpanElement>(null), canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -105,7 +106,7 @@ export default function Ink({ children }: { children: string }) {
     const el = host.current!, sheet = canvas.current!;
     type Drop = { x: number; y: number; born: number };
     let press: ReturnType<typeof start> | undefined, trail: Drop[] = [], head = { x: 0, y: 0, wet: 0, on: false };
-    let frame = 0, before = 0, width = 0, height = 0, traced = "";
+    let frame = 0, before = 0, width = 0, height = 0, traced = "", began = 0, ended = false;
 
     const prepare = () => {
       press ??= start(sheet);
@@ -140,9 +141,12 @@ export default function Ink({ children }: { children: string }) {
         const age = (now - drop.born) / 1000 / DRY;
         drops.set([drop.x, drop.y, Math.min(1, age * 9) * (1 - age) * (1 - age) * 0.6], (i + 1) * 3);
       });
-      const wet = trail.length > 0 || head.wet > 0.01;
+      const birth = began ? Math.max(0, 1 - (now - began) / FORM) : 0;
+      if (began && !birth) { began = 0; el.classList.remove("forms"); }
+      const wet = birth > 0 || trail.length > 0 || head.wet > 0.01;
       gl.uniform3fv(where("drops"), drops);
       gl.uniform1f(where("time"), now / 1000);
+      gl.uniform1f(where("birth"), birth);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       el.classList.toggle("wet", wet);
       frame = wet ? requestAnimationFrame(tick) : 0;
@@ -161,6 +165,12 @@ export default function Ink({ children }: { children: string }) {
     const leave = () => { head.on = false; };
     const lift = (e: PointerEvent) => { if (e.pointerType !== "mouse") leave(); };
 
+    if (forms) document.fonts.ready.then(() => {
+      if (ended || !prepare()) return;
+      began = before = performance.now();
+      if (!frame) frame = requestAnimationFrame(tick);
+    });
+
     addEventListener("pointermove", point, { passive: true });
     addEventListener("pointerdown", point, { passive: true });
     addEventListener("pointerup", lift);
@@ -168,6 +178,7 @@ export default function Ink({ children }: { children: string }) {
     addEventListener("scroll", leave, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
+      ended = true;
       cancelAnimationFrame(frame);
       removeEventListener("pointermove", point);
       removeEventListener("pointerdown", point);
@@ -176,10 +187,10 @@ export default function Ink({ children }: { children: string }) {
       removeEventListener("scroll", leave);
       document.documentElement.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [forms]);
 
   return (
-    <span className="v3-ink" ref={host}>
+    <span className={forms ? "v3-ink forms" : "v3-ink"} ref={host}>
       {children}
       <canvas ref={canvas} aria-hidden style={{ inset: -PAD, width: `calc(100% + ${PAD * 2}px)`, height: `calc(100% + ${PAD * 2}px)` }} />
     </span>

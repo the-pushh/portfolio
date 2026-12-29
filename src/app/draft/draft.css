@@ -1,9 +1,9 @@
 /* The v3 draft. Everything is scoped to pages that contain .v3, so the current site and the admin don't change. */
-html:has(.v3), body:has(.v3) { background: #f7f7f5; }
+html:has(.v3), body:has(.v3) { background: #e4e2dc; }
 body:has(.v3)::before, body:has(.v3)::after { display: none; }
 
 .v3 {
-  --paper: #f7f7f5;
+  --paper: #e4e2dc;
   --ink: #191919;
   --blue: #1f3fd6;
   --accent: var(--blue);
@@ -17,19 +17,20 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 .v3 button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
 /* Hero */
-.v3-hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
-.v3-screens { position: absolute; inset: 0; mask-image: linear-gradient(90deg, transparent 38%, #000 72%); }
-.v3-screens canvas { position: absolute; inset: -15%; width: 130%; height: 130%; will-change: transform; }
-.v3-figure { position: absolute; right: -3vw; bottom: 0; width: min(92svh, 56vw); aspect-ratio: 1; }
-.v3-hello { position: absolute; left: 6vw; top: 50%; transform: translateY(-50%); width: min(43vw, 620px); }
+.v3-hero { position: relative; height: 100svh; min-height: 560px; }
+.v3-portrait { position: absolute; left: 0; top: 0; width: 100%; height: 135%; pointer-events: none; }
+.v3-hello { position: absolute; left: 6vw; top: 50%; transform: translateY(-50%); width: min(40vw, 620px); }
 .v3-hello h1 { font-size: clamp(38px, 5.2vw, 84px); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; color: var(--blue); margin: 18px 0 26px; text-wrap: balance; }
-.v3-hello p:last-child { max-width: 38ch; }
+.v3-hello p:last-child { max-width: 34ch; }
 
 /* Wet ink. The canvas only shows while it's wet, so the text is real type the rest of the time. */
 .v3-ink { position: relative; display: block; text-wrap: balance; }
 .v3-ink canvas { position: absolute; visibility: hidden; pointer-events: none; }
 .v3-ink.wet { -webkit-text-fill-color: transparent; }
 .v3-ink.wet canvas { visibility: inherit; }
+/* Hidden until the ink starts to form. If the script never runs, the text shows up by itself. */
+.v3-ink.forms { animation: v3-wait 0s 3s backwards; }
+@keyframes v3-wait { from { -webkit-text-fill-color: transparent; } }
 
 /* Folders */
 .v3-work { position: relative; }
@@ -66,7 +67,7 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 
 /* Lenon */
 .v3-confidant { position: fixed; z-index: 500; }
-.v3-confidant button { position: relative; display: block; line-height: 0; }
+.v3-confidant button { position: relative; display: block; line-height: 0; background: var(--paper); border-radius: 40%; box-shadow: 0 0 0 5px var(--paper); }
 .v3-confidant button::before, .v3-confidant button::after { content: ""; position: absolute; top: -5px; width: 11px; height: 12px; background: var(--blue); clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .v3-confidant button::before { left: 3px; }
 .v3-confidant button::after { right: 7px; transform: scaleX(-1); }
@@ -80,8 +81,6 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 @keyframes v3-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 
 @media (max-width: 720px) {
-  .v3-screens { mask-image: linear-gradient(transparent 30%, #000 60%); }
-  .v3-figure { width: 104vw; right: -14vw; }
   .v3-hello { left: 24px; right: 74px; top: 9svh; width: auto; transform: none; }
   .v3-hello h1 { margin: 12px 0 14px; }
   .v3-hello p:last-child { font-size: 14px; }
@@ -94,4 +93,4 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
   .v3-note .v3-number { margin-top: 6px; }
   .v3-time { left: 24px; right: 24px; bottom: 22px; }
 }
-@media (prefers-reduced-motion: reduce) { .v3-confidant.hangs { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .v3-confidant.hangs, .v3-ink.forms { animation: none; } }
