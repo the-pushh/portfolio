@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Ink from "./Ink";
 import { COVERS } from "./covers";
 import { bezier } from "./ease";
-import { BAYER, INKS, NOISE, build, dot, texture } from "./gl";
+import { BAYER, INKS, NOISE, build, density, dot, texture } from "./gl";
 import { jobs } from "./jobs";
 
 const LAST = jobs.length - 1, LEAD = 0.45, SPAN = LAST + LEAD * 2;
@@ -51,36 +51,39 @@ void main() {
   float grain = liquid > .5 ? texelFetch(noise, c & ${NOISE - 1}, 0).r : bayer(c), other = liquid > .5 ? texelFetch(noise, (c + ivec2(47, 71)) & ${NOISE - 1}, 0).r : grain;
   // Every pixel of a dot reads the same point of the picture, so the dots stay square.
   vec2 off = (vec2(c) + .5) * cell - gl_FragCoord.xy, at = uv + dFdx(uv) * off.x + dFdy(uv) * off.y;
-  float l, there = 1., d, words = 0., title = 0.;
+  float l, there = 1., d, words = 0., title = 0., level = max(0., log2(length(dFdx(uv)) * 1024.));
   if (part == 0) {
     float tab = all.x * .095;
     d = round2(p - vec2(all.x * .5, (all.y + tab) * .5), vec2(all.x, all.y - tab) * .5, radius);
     d = min(d, round2(p - vec2(all.x * .2, tab), vec2(all.x * .2, tab), radius));
     l = liquid > .5 ? .68 : 1.;
-    words = texture(type, uv).r;
+    words = textureLod(type, uv, level).r;
   } else if (part == 1) {
     d = round2(p - all * .5, all * .5, radius * .3);
     l = 1.;
-    words = texture(type, uv).r;
+    words = textureLod(type, uv, level).r;
   } else {
     // Out of focus, every row of the cover runs off to the left, like the portrait does.
     d = round2(p - all * .5, all * .5, radius);
     float edge = mix(-.12, .6, wind), far = max(0., edge - at.x), run = far * far / (far + .07);
     float row = sin(uv.y * 41.) * .5 + sin(uv.y * 17. + 2.) * .5, soft = min(run * .035, .022), sum = 0., most = 0.;
+    float loose = smoothstep(.0, .35, wind), keep = exp(-pow(run / (.62 * loose * loose * (1. + .5 * row) + 1e-3), 2.)); // the streak grows out of the edge
+    there = uv.x > 0. ? mix(1., keep, loose) : keep * smoothstep(0., .1, loose);
+    if (there < .03) discard;
     vec2 m = vec2(at.x + run * .93, at.y), name = uv - at;
-    for (int i = -3; i <= 3; i++) {
+    // Most of a streak is bare page, and a sharp cover needs 1 look at the picture. Only the rest is worth blurring.
+    int reach = there < other ? -1 : soft * 720. < .6 ? 0 : 3;
+    for (int i = -reach; i <= reach; i++) {
       float w = exp(-float(i * i) * .22);
       vec2 q = clamp(m + vec2(-float(i) * soft * .7, float(i) * soft), vec2(.004), vec2(.996));
       // The picture goes dark at the foot, where the name is.
       float foot = 1. - .88 * smoothstep(.62, .93, q.y + .12 * (q.x - 1.));
-      sum += w * texture(art, q).r * foot;
-      title += w * smoothstep(.3, .6, texture(type, q + name).r);
+      sum += w * textureLod(art, q, level * .7).r * foot;
+      if (q.y > .72) title += w * smoothstep(.3, .6, textureLod(type, q + name, level).r);
       most += w;
     }
-    l = sum / most;
-    title /= most;
-    float loose = smoothstep(.0, .35, wind), keep = exp(-pow(run / (.62 * loose * loose * (1. + .5 * row) + 1e-3), 2.)); // the streak grows out of the edge
-    there = uv.x > 0. ? mix(1., keep, loose) : keep * smoothstep(0., .1, loose);
+    l = sum / max(most, .001);
+    title /= max(most, .001);
     if (uv.x < radius / all.x || loose > 0.) d = mix(d, min(d, max(-uv.y, uv.y - 1.) * all.y), uv.x < 0. ? step(1e-4, loose) : uv.x < .3 ? loose : 0.);
     if (liquid > .5) l = mix(l, min(l, .3 + l * .35), 1. - exp(-run * 5.));
   }
@@ -199,7 +202,7 @@ export default function Folders() {
       if (!ready || box.bottom < 0 || box.top > innerHeight) return;
       const { gl, at: spot, folders } = ready, liquid = page.dataset.look === "liquid", css = getComputedStyle(page);
       const rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
-      const ratio = Math.min(3, Math.max(1, devicePixelRatio || 1));
+      const ratio = density();
       const w = sheet.clientWidth, h = sheet.clientHeight, height = width * 0.8;
       if (sheet.width !== Math.round(w * ratio) || sheet.height !== Math.round(h * ratio)) { sheet.width = Math.round(w * ratio); sheet.height = Math.round(h * ratio); }
       gl.viewport(0, 0, sheet.width, sheet.height);
@@ -302,7 +305,7 @@ export default function Folders() {
     };
     const wake = () => { if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); } };
     wake();
-    addEventListener("scroll", wake, { passive: true, signal });
+    addEventListener("scroll", () => { const box = track.current!.getBoundingClientRect(); if (box.top < innerHeight * 1.2 && box.bottom > -innerHeight * 0.2) wake(); }, { passive: true, signal });
     addEventListener("resize", wake, { signal });
     items.forEach((item, i) => {
       item.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovered = i; wake(); } }, { signal });

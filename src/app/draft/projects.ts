@@ -1,4 +1,4 @@
-// Placeholder copy, newest first. The pictures are in public/draft/prints.webp, 3 to a row, in this order.
+// Placeholder copy, newest first. Each picture is public/draft/prints/<slug>.webp.
 export type Project = { slug: string; name: string; when: string; text: string; live?: string; code: string; aside: string };
 
 export const projects: Project[] = [

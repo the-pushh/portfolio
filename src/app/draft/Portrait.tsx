@@ -22,7 +22,7 @@ const PRINT = `#version 300 es
 precision highp float;
 uniform vec2 size, dim, band; // band: top, height. dim: where the light falls off under the words
 uniform vec3 at, ink, paper; // at: left, top, scale
-uniform float ratio, cell, drag, turn, faint, liquid;
+uniform float ratio, drag, liquid; // ratio: dots per CSS pixel. The canvas has 1 pixel per dot, and the browser enlarges it.
 uniform sampler2D tone, figure, noise, heat;
 out vec4 color;
 ${BAYER}
@@ -39,9 +39,7 @@ float shape(vec2 m) { return texture(figure, vec2(m.x / ${W}., (m.y - ${TOP}.) /
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio;
-  ivec2 c = ivec2(floor(p * ratio / cell));
-  vec2 g = p;
-  p = (vec2(c) + .5) * cell / ratio;
+  ivec2 c = ivec2(floor(p * ratio));
   float grain = liquid > .5 ? texelFetch(noise, c & ${NOISE - 1}, 0).r : bayer(c);
   vec2 q = p;
   // Whole blocks move at once, so the picture tears. The glow is softer than that, so it's half block, half blur.
@@ -88,13 +86,7 @@ void main() {
     color = vec4(mix(paper, ink, a), 1.); // opaque, so the page's grid never shows through the photo
     return;
   }
-  // The page around it: a second copy of the faint grid in draft.css, turned a little, so the 2 make a moire.
-  g -= size * .5;
-  g += vec2(sin(g.y * .0041 + 1.), sin(g.x * .0033)) * 9.;
-  g = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * g;
-  float a = (1. - smoothstep(.7 - .5 / ratio, .7 + .5 / ratio, length(fract(g / 12.) - .5) * 12.)) * faint * (1. - smoothstep(.72, .98, p.y / size.y));
-  a *= smoothstep(-.9, .9, sin(p.x * .0061 + sin(p.y * .0047) * 2.) + sin(p.y * .0083 - p.x * .0029 + 1.) * .8); // in patches, like the grid under it
-  color = vec4(ink * a, a);
+  discard;
 }`;
 
 export default function Portrait() {
@@ -129,7 +121,7 @@ export default function Portrait() {
       if (size !== sized) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, heat.columns, heat.rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, heat.pixels);
       else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, heat.columns, heat.rows, gl.RGBA, gl.UNSIGNED_BYTE, heat.pixels);
       sized = size;
-      const wide = w > 720, base = slot.offsetTop + slot.offsetHeight, top = liquid ? 0 : slot.offsetTop, tall = liquid ? h : slot.offsetHeight;
+      const wide = w > 720, base = slot.offsetTop + slot.offsetHeight, tall = liquid ? h : slot.offsetHeight;
       let scale: number, left: number, up: number;
       if (liquid) {
         // The whole head, in the right half of a wide page and above the words on a phone.
@@ -140,41 +132,42 @@ export default function Portrait() {
         // Fill the band, but on a narrow page keep the whole face in it.
         scale = Math.min(tall / 570, w / 1250);
         left = w - W * scale;
-        up = top + tall / 2 - MIDDLE * scale;
+        up = tall / 2 - MIDDLE * scale;
       }
       const gone = calm ? 0 : Math.min(1, Math.max(0, (scrollY / h - 0.08) / 0.6));
       gl.uniform2f(at("size"), w, full);
-      gl.uniform2f(at("band"), top, tall);
+      gl.uniform2f(at("band"), 0, tall);
       gl.uniform2f(at("dim"), wide ? 0.66 : (base - 50) / h, wide ? 0.92 : (base + 24) / h);
       gl.uniform3f(at("at"), left, up, scale);
       gl.uniform3f(at("ink"), ...ink);
       gl.uniform3f(at("paper"), ...paper);
       gl.uniform1f(at("ratio"), ratio);
-      gl.uniform1f(at("cell"), liquid ? dot(ratio) : dot(ratio, wide ? 3 : 2));
       gl.uniform1f(at("liquid"), liquid ? 1 : 0);
       // The page opens all wind, the face comes into focus, and scrolling blows it away again.
       const settled = 1 - Math.pow(1 - drawn, 3);
       gl.uniform1f(at("drag"), REST[look] + (1 - settled) * 0.75 + gone * gone * 0.7);
-      gl.uniform1f(at("turn"), 0.04 + (1 - settled) * 0.16 + (calm ? 0 : (scrollY / h) * 0.05));
-      gl.uniform1f(at("faint"), 0.2 * settled);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       // Nothing moves on its own, so it only draws while something changes.
       if (visible && !calm && (drawn < 1 || heat.warm)) frame = requestAnimationFrame(draw);
     };
     const wake = () => { if (!frame) { before = performance.now(); frame = requestAnimationFrame(draw); } };
 
-    const resized = new ResizeObserver(() => {
-      w = sheet.clientWidth;
-      h = sheet.parentElement!.clientHeight;
-      full = sheet.clientHeight;
-      heat.resize(w, h);
-      ratio = Math.min(3, Math.max(1, devicePixelRatio || 1));
-      sheet.width = Math.round(w * ratio);
-      sheet.height = Math.round(full * ratio);
-      gl.viewport(0, 0, sheet.width, sheet.height);
-      wake();
-    });
-    resized.observe(sheet);
+    // In the light version the canvas is only as big as the band.
+    const fit = () => {
+      const liquid = page.dataset.look === "liquid", hero = sheet.parentElement!, screen = Math.max(1, devicePixelRatio || 1);
+      w = hero.clientWidth;
+      h = hero.clientHeight;
+      ratio = screen / (liquid ? dot(screen) : dot(screen, w > 720 ? 3 : 2));
+      full = liquid ? h : slot.offsetHeight;
+      const columns = Math.ceil(w * ratio), rows = Math.ceil(full * ratio);
+      sheet.style.cssText = `top:${liquid ? 0 : slot.offsetTop}px;width:${columns / ratio}px;height:${rows / ratio}px`;
+      full = rows / ratio;
+      if (sheet.width !== columns || sheet.height !== rows) { sheet.width = columns; sheet.height = rows; }
+      gl.viewport(0, 0, columns, rows);
+      heat.resize(w, full);
+    };
+    const resized = new ResizeObserver(() => { fit(); wake(); });
+    resized.observe(sheet.parentElement!);
     const watched = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); });
     watched.observe(sheet);
 
@@ -197,7 +190,7 @@ export default function Portrait() {
     }).catch((error) => { if (!signal.aborted) console.error(error); });
 
     // The other version, drawn before the browser takes its picture of the page.
-    addEventListener("look", () => { cancelAnimationFrame(frame); draw(performance.now()); }, { signal });
+    addEventListener("look", () => { cancelAnimationFrame(frame); fit(); draw(performance.now()); }, { signal });
     if (!calm) {
       addEventListener("scroll", () => { if (visible) wake(); }, { passive: true, signal });
       addEventListener("pointermove", (e) => {

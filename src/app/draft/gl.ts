@@ -1,4 +1,4 @@
-// What the 2 bitmap canvases share: the hero (Portrait.tsx) and the folders (Folders.tsx).
+// What the bitmap canvases share: the hero (Portrait.tsx), the folders (Folders.tsx) and the projects with the door (Projects.tsx).
 export const NOISE = 128; // the blue noise tile is this wide. It sits at the start of face.bin.
 
 export function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
@@ -27,6 +27,9 @@ export function texture(gl: WebGL2RenderingContext, unit: number, filter: number
   return made;
 }
 
+/** Device pixels per CSS pixel. More than 2 can't be seen in dots this size, and costs a lot. */
+export const density = () => Math.min(2, Math.max(1, devicePixelRatio || 1));
+
 /** The size of 1 dot of the bitmap, in device pixels. The purple version is so fine that it reads as continuous. */
 export const dot = (ratio: number, size = 0.75) => Math.max(1, Math.round(ratio * size));
 
@@ -43,3 +46,11 @@ export const INKS = `
   float stops[5] = float[5](0., .2, .44, .68, 1.);
   int k = l < stops[1] ? 0 : l < stops[2] ? 1 : l < stops[3] ? 2 : 3;
   vec3 purple = (l - stops[k]) / (stops[k + 1] - stops[k]) > grain ? inks[k + 1] : inks[k];`;
+
+
+/** Prints a light `l` with 5 flat inks in either version, so pictures stay clear. */
+export const TONES = `
+  l = clamp(l, 0., .999);
+  ${INKS}
+  float level = l * 4.;
+  vec3 tone = liquid > .5 ? purple : mix(ink, paper, (floor(level) + step(grain, fract(level))) / 4.);`;

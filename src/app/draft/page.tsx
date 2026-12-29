@@ -3,6 +3,9 @@ import { Libre_Baskerville } from "next/font/google";
 import Hero from "./Hero";
 import Folders from "./Folders";
 import Projects from "./Projects";
+import Letter from "./Letter";
+import Footer from "./Footer";
+import Drift from "./Drift";
 import Confidant from "./Confidant";
 import "./draft.css";
 
@@ -20,12 +23,12 @@ export default function DraftPage() {
   return (
     <main className={`v3 ${baskerville.variable}`} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("look")==="liquid")document.currentScript.parentElement.dataset.look="liquid"}catch{}` }} />
+      <Drift />
       <Hero />
       <Folders />
       <Projects />
-      <section className="v3-next">
-        <p>The door to the listening room goes here.</p>
-      </section>
+      <Letter />
+      <Footer />
       <Confidant />
     </main>
   );
