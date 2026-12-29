@@ -1,6 +1,6 @@
-const LENSES = ["M10.5 18.5 L16.5 16.2 L21.8 18.8 L21.2 25.2 L16 29.2 L11 25.6 Z", "M26.2 18.8 L31.5 16.2 L37.5 18.5 L37 25.6 L32 29.2 L26.8 25.2 Z"];
+const LENSES = ["M10.3 17 H21.8 L21.2 25 Q20.8 27.6 18.2 27.6 H14 Q11.5 27.6 11 25 Z", "M26.2 17 H37.7 L37 25 Q36.5 27.6 34 27.6 H29.8 Q27.2 27.6 26.8 25 Z"];
 
-/** Lenon the cat, in Pushkar's sunglasses. He looks over them when he has something to say. */
+/** Lenon the cat, in Pushkar's glasses. He looks over them when he has something to say. */
 export default function Lenon({ talking }: { talking: boolean }) {
   return (
     <svg className={talking ? "v3-lenon talking" : "v3-lenon"} viewBox="0 0 48 48" aria-hidden strokeLinecap="round" strokeLinejoin="round">

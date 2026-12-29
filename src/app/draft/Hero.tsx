@@ -1,4 +1,5 @@
 import Ink from "./Ink";
+import Contents from "./Contents";
 import Portrait from "./Portrait";
 
 export default function Hero() {
@@ -11,6 +12,7 @@ export default function Hero() {
         <h1><Ink forms>I make heavy things feel <em>light.</em></Ink></h1>
         <p>Product engineer in Bangalore. The interface, the system under it, and the AI in between.</p>
       </div>
+      <Contents />
     </header>
   );
 }

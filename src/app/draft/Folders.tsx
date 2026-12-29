@@ -79,10 +79,17 @@ export default function Folders() {
     };
   }, []);
 
-  function go(i: number) {
+  function go(i: number, behavior: ScrollBehavior = "auto") {
     const box = track.current!.getBoundingClientRect();
-    scrollTo({ top: scrollY + box.top + ((i + LEAD) / SPAN) * (box.height - innerHeight) });
+    scrollTo({ top: scrollY + box.top + ((i + LEAD) / SPAN) * (box.height - innerHeight), behavior });
   }
+
+  // The contents list in the hero asks for a folder by its place.
+  useEffect(() => {
+    const open = (e: Event) => go((e as CustomEvent<number>).detail, matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+    addEventListener("v3-folder", open);
+    return () => removeEventListener("v3-folder", open);
+  }, []);
 
   return (
     <section className="v3-work" ref={track} aria-label="Work" style={{ height: `${100 + SPAN * 95}vh` }}>
