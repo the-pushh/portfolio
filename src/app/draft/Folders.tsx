@@ -86,7 +86,7 @@ export default function Folders() {
   }
 
   return (
-    <section className="v3-work" ref={track} aria-label="Work" style={{ height: `${100 + SPAN * 95}vh` }}>
+    <section className="v3-work" id="work" ref={track} aria-label="Work" style={{ height: `${100 + SPAN * 95}vh` }}>
       <div className="v3-stage" ref={stage}>
         <div className="v3-wave" aria-hidden>
           {jobs.map((job, i) => (

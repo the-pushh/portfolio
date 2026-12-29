@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 
 // The portrait is a bitmap: a tone for every cell, turned into ink or paper by an 8 by 8 Bayer grid.
 // Its shoulders and chest thin out into loose cells, so it has no edge.
+// The page behind it is the same grid with almost no tone: 1 dot in every 8 by 8 cells (drawn in draft.css).
+// This adds a second copy of that page grid, turned a little. The 2 beat against each other into a faint moire,
+// and only this copy bends under the cursor, so order and disorder come from 1 system.
 const W = 1422, TOP = 275, H = 1926; // where the figure sits inside its own picture
 const COLUMNS = 300, ROWS = 348, TRAIL = 14; // the size of tone.bin
 const REACH = 70; // px around the cursor that smears
@@ -17,7 +20,7 @@ const DITHER = `#version 300 es
 precision highp float;
 uniform vec2 size;
 uniform vec3 at, ink, paper; // at: left, top, scale
-uniform float ratio, drawn, gone, cell;
+uniform float ratio, drawn, gone, cell, turn;
 uniform vec4 drops[${TRAIL}];
 uniform float wet[${TRAIL}];
 uniform sampler2D tone;
@@ -52,6 +55,17 @@ void main() {
   // The figure brings its own paper, so the big word stays behind it.
   float grid = bayer(c) + .008, solid = step(grid, t.g * shown), shade = step(grid, (t.r + .16 * min(swell, 1.)) * t.g * shown);
   color = vec4(mix(paper * solid, ink, shade), max(solid, shade));
+
+  vec2 g = p - at.xy - vec2(720., 900.) * at.z;
+  for (int i = 0; i < ${TRAIL}; i++) {
+    vec2 d = p - drops[i].xy;
+    g -= drops[i].zw * wet[i] * .5 * exp(-dot(d, d) / 26000.);
+  }
+  g += vec2(sin(g.y * .0041 + 1.), sin(g.x * .0033)) * 9.;
+  g = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * g / (cell * 8.);
+  float dot2 = 1. - smoothstep(.5 * cell - .5 / ratio, .5 * cell + .5 / ratio, length(fract(g) - .5) * cell * 8.);
+  float faint = dot2 * .26 * smoothstep(0., .5, drawn) * (1. - color.a) * (1. - smoothstep(.72, .98, p.y / size.y));
+  color += vec4(ink, 1.) * faint;
 }`;
 
 function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
@@ -109,7 +123,11 @@ export default function Bitmap() {
       gl.uniform1f(at("ratio"), ratio);
       gl.uniform1f(at("drawn"), 1 - Math.pow(1 - drawn, 1.6));
       gl.uniform1f(at("gone"), calm ? 0 : Math.min(1, Math.max(0, (scrollY / h - 0.1) / 0.85)));
-      gl.uniform1f(at("cell"), Math.max(Math.ceil(1.5 * ratio), Math.round((W * scale * ratio) / 270)) / ratio);
+      const cell = Math.max(Math.ceil(1.5 * ratio), Math.round((W * scale * ratio) / 270)) / ratio, up = 1 - Math.pow(1 - drawn, 3);
+      sheet.closest<HTMLElement>(".v3")!.style.setProperty("--cell", `${cell}px`);
+      gl.uniform1f(at("cell"), cell);
+      // The second grid swings in as the page opens, then turns a little more as you scroll.
+      gl.uniform1f(at("turn"), 0.055 + (1 - up) * 0.16 + (calm ? 0 : (scrollY / h) * 0.05));
       gl.uniform4fv(at("drops"), drops);
       gl.uniform1fv(at("wet"), wet);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
