@@ -3,14 +3,13 @@
 import { useEffect, useRef } from "react";
 
 // The portrait is a bitmap: a tone for every cell, turned into ink or paper by an 8 by 8 Bayer grid.
-// The turtleneck is drawn in lines, and the same lines are the page behind it.
+// Its sweater comes apart into lines, and those lines are the page behind it.
 const W = 1422, TOP = 275, H = 1926; // where the figure sits inside its own picture
 const COLUMNS = 300, ROWS = 348, TRAIL = 14; // the size of tone.bin
 const REACH = 110; // px around the cursor that smears
 const DRY = 1.3; // seconds until it settles
-const COLLAR = "17."; // ribs in the collar
-const RIBS = "56."; // ribs over the shoulders
-const NECK = "1362."; // the height the shoulders fall from
+const RIBS = "56."; // threads on each side
+const NECK = "1250."; // the height the shoulders fall from
 const REACHES = "8."; // how far they carry before they drop
 const SHOULDER = "1.1161"; // where the cloth ends
 const DRAWN = 2600; // ms it takes to come up
@@ -34,37 +33,24 @@ float bayer(ivec2 c) {
   return (float(v) + .5) / 64.;
 }
 
-// The turtleneck. Ribs run down the collar, over the shoulders and out across the page as 1 piece of cloth.
+// The cloth. It starts as the sweater's own shoulders and runs out across the page in folds.
 float fold(vec2 m) {
   float t = time * .12;
   return sin(m.x * .0042 + m.y * .0016 + t) * .6 + sin(m.x * .0023 - m.y * .0051 - t * .8 + 1.7) * .5 + sin(m.x * .0091 + m.y * .0033 + t * .6 + sin(m.y * .006)) * .22;
 }
-float knit(vec2 m, float grain) {
-  float x = m.x - 738., side = abs(x), hem = 1655. - 235. * pow(side / 296., 2.2);
-  float rib, tone, inside = 1.;
-  if (m.y > 1180. && side < 292. - 26. * smoothstep(1420., 1330., m.y) && m.y < hem) {
-    // The collar is a cylinder, so the ribs crowd towards its sides.
-    float turn = asin(clamp(x / 296., -1., 1.));
-    float crease = 1520. - 120. * pow(side / 296., 2.);
-    rib = turn * ${COLLAR};
-    tone = .66 + .2 * smoothstep(.5, 1.5, abs(turn)) + .34 * smoothstep(70., 0., m.y - 1468. + 215. * pow(side / 290., 2.)) + .3 * smoothstep(26., 0., hem - m.y);
-    tone -= .22 * smoothstep(30., 0., abs(m.y - crease - 40.));
-  } else {
-    float away = max(side - 240., 0.) / 1800.;
-    float lift = fold(m) * mix(5., 92., smoothstep(0., .5, away));
-    vec2 n = vec2(side, m.y + lift - ${NECK});
-    // In front the ribs hang almost straight. Towards the shoulders they swing out and run level.
-    float turn = atan(side / pow(side + 150., .49) * ${REACHES}, n.y + 250. * smoothstep(470., 0., side));
-    inside = step(turn, ${SHOULDER}) * step(1180., m.y);
-    rib = turn * ${RIBS};
-    float slope = fold(m + vec2(14., 22.)) - fold(m - vec2(14., 22.));
-    tone = mix(.5, .2, smoothstep(0., .34, away)) + slope * 1.5 * smoothstep(.04, .4, away) + .25 * smoothstep(60., 0., m.y - hem) * smoothstep(400., 290., side);
-  }
+float cloth(vec2 m, float ease) {
+  float x = m.x - 738., side = abs(x), far = smoothstep(420., 1300., side);
+  // The photo's right shoulder sits lower than the left one.
+  float tilt = .36 * max(x - 350., 0.) * step(0., x);
+  float turn = atan(side / pow(side + 150., .49) * ${REACHES}, m.y + fold(m) * 92. * far - tilt - ${NECK} + 120. * smoothstep(420., 0., side));
+  float rib = turn * ${RIBS}, slope = fold(m + vec2(14., 22.)) - fold(m - vec2(14., 22.));
+  // Near the body the threads swell and thin with the sweater's own light and shade.
+  vec2 uv = vec2(m.x / ${W}., (m.y - ${TOP}.) / ${H - TOP}.);
+  float worn = smoothstep(0., .3, uv.x) * smoothstep(1.02, .9, uv.y);
+  float ink = mix(.2 + slope * 1.5 * far + .16 * (1. - far), texture(tone, clamp(uv, 0., 1.)).r, worn);
   float width = fwidth(rib), near = abs(fract(rib) - .5) * 2.;
-  // Where ribs get closer than the screen can draw, they turn into the same pixels as the face.
-  float inked = clamp(max(tone, min(width * 1.1, .62)), 0., .96);
-  float line = clamp((inked - (1. - near)) / max(width * 2., .001) + .5, 0., 1.);
-  return inside * mix(line, step(grain, inked), step(grain, smoothstep(.3, .52, width) * smoothstep(1000., 420., side))) * smoothstep(0., .25, drawn * 1.25 - side / 2400.);
+  float line = clamp((clamp(max(ink, width * 1.1), 0., .9) * ease - (1. - near)) / max(width * 2., .001) + .5, 0., 1.);
+  return line * step(.02, ease) * step(turn, ${SHOULDER}) * step(1180., m.y) * smoothstep(0., .25, drawn * 1.25 - side / 2400.);
 }
 
 void main() {
@@ -91,7 +77,9 @@ void main() {
   v *= smoothstep(0., .35, drawn * 1.35 - d / 2600.);
   // Leaving the page, the picture thins into grain from the bottom up.
   v *= 1. - smoothstep(0., .75, gone * 1.9 - (1. - uv.y) * .9);
-  float shade = max(step(bayer(c), v - .008), knit((p - pull - at.xy) / at.z, bayer(c)) * (1. - smoothstep(.02, .3, t.g)) * (1. - smoothstep(1.02, 1.3, here.y / hero)));
+  // Threads thin out where the sweater is still whole, in front of the chest, and below the page.
+  float ease = (1. - smoothstep(.1, .85, t.g)) * smoothstep(260., 620., abs(m.x - 738.)) * (1. - smoothstep(1.02, 1.3, here.y / hero));
+  float shade = max(step(bayer(c), v - .008), cloth((p - pull - at.xy) / at.z, ease));
   color = vec4(ink * shade, shade);
 }`;
 
