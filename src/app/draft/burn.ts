@@ -1,9 +1,13 @@
+import { bezier } from "./ease";
+
 // Switching versions burns the page: it catches at the switch and eats outward until the other version is all there is.
 // The browser keeps a picture of the old page and shows the new one through a hole. Each frame only works out a small
 // grid of blocks: which ones have burned (the hole), and which are burning now (a canvas with 1 pixel per block).
 const BLOCK = 8; // px. Bigger is coarser and cheaper.
-const TIME = 1500; // ms to eat the whole page
-const EDGE = 0.07; // how wide the fire is, as a share of the way across
+const TIME = 2400; // ms to eat the whole page
+const EDGE = 0.1; // how wide the fire is, as a share of the way across
+const pace = bezier(0.5, 0.05, 0.45, 1); // catches slowly, runs, then dies down
+const SCORCH = 0.8, EMBERS = 2; // the fire's first and last trace, counted in edges
 const RAGGED = 0.24; // how uneven it burns
 const FIRE = [[24, 6, 48], [69, 13, 158], [140, 56, 245], [255, 117, 51], [255, 240, 219]]; // the purple version's 5 inks
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + 0.5) / 16);
@@ -60,7 +64,7 @@ export function burn(from: Element, change: () => void) {
     document.documentElement.animate({ opacity: [1, 1] }, { duration: TIME + 60, pseudoElement: "::view-transition-new(root)" });
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / TIME)), front = (t * 0.45 + t * t * 0.55) * (1 + EDGE * 1.6);
+      const t = Math.min(1, Math.max(0, (now - start) / TIME)), front = pace(t) * (1 + EDGE * (EMBERS + SCORCH)) - EDGE * SCORCH;
       let path = "";
       for (let r = 0; r < rows; r++) {
         let run = -1;
@@ -71,10 +75,10 @@ export function burn(from: Element, change: () => void) {
           if (c === columns) break;
           const grain = BAYER[(r & 3) * 4 + (c & 3)];
           // Scorched first, then hotter and hotter, then embers going out over the new page.
-          dots[i] = past < -0.45 || past > 1.5 ? 0
-            : past < 0 ? (1 + past / 0.45 > grain ? inks[0] : 0)
+          dots[i] = past < -SCORCH || past > EMBERS ? 0
+            : past < 0 ? (1 + past / SCORCH > grain ? inks[0] : 0)
             : past < 1 ? inks[Math.min(4, Math.floor(past * 4 + grain))]
-            : (1.5 - past) * 2 > grain ? inks[3] : 0;
+            : (EMBERS - past) / (EMBERS - 1) * 0.8 > grain ? inks[3] : 0;
         }
       }
       open(path);

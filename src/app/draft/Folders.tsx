@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Ink from "./Ink";
+import { COVERS } from "./covers";
+import { bezier } from "./ease";
 import { BAYER, INKS, NOISE, build, dot, texture } from "./gl";
 import { jobs } from "./jobs";
 
 const LAST = jobs.length - 1, LEAD = 0.45, SPAN = LAST + LEAD * 2;
 const MONTHS = 60;
 const STREAK = 1.5; // how far a cover's ink can run past its left edge, in folder widths
+const travel = bezier(0.4, 0.12, 0.6, 0.88); // from 1 folder to the next: leaves right away, never rushes the middle
+const settle = bezier(0.35, 0.2, 0.55, 0.95); // opening and closing
+const REST = 0.05; // how much of the way a folder holds still on each side
+const PULL = 10; // how eagerly the folders follow the scroll
+const SPEED = 1.5; // the most folders per second that can go by, unless you jump far
 const smooth = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 // Every part of a folder is 1 flat sheet, and every dot of it is 1 flat ink, on the same grid as the hero's portrait.
@@ -72,9 +79,9 @@ void main() {
     }
     l = sum / most;
     title /= most;
-    float loose = smoothstep(.0, .35, wind), keep = exp(-pow(run / (.62 * (1. + .5 * row)), 2.));
-    there = uv.x > 0. ? mix(1., keep, loose) : keep * loose;
-    if (uv.x < radius / all.x || loose > 0.) d = mix(d, min(d, max(-uv.y, uv.y - 1.) * all.y), uv.x < .3 ? loose : 0.);
+    float loose = smoothstep(.0, .35, wind), keep = exp(-pow(run / (.62 * loose * loose * (1. + .5 * row) + 1e-3), 2.)); // the streak grows out of the edge
+    there = uv.x > 0. ? mix(1., keep, loose) : keep * smoothstep(0., .1, loose);
+    if (uv.x < radius / all.x || loose > 0.) d = mix(d, min(d, max(-uv.y, uv.y - 1.) * all.y), uv.x < 0. ? step(1e-4, loose) : uv.x < .3 ? loose : 0.);
     if (liquid > .5) l = mix(l, min(l, .3 + l * .35), 1. - exp(-run * 5.));
   }
   float line = step(-d, max(1e-3, fwidth(d)) * cell);
@@ -111,25 +118,16 @@ function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, w
   return y + height;
 }
 
-/** A cover: the company's logo, lit on a dark folder. logos.png holds them side by side, from the first site, and OMEGALabs' from its GitHub. */
-function cover(logos: HTMLImageElement, logo: number) {
-  return set(720, 518, (c) => {
-    const glow = c.createRadialGradient(560, 70, 0, 560, 70, 640);
-    glow.addColorStop(0, "#484848");
-    glow.addColorStop(0.5, "#161616");
-    glow.addColorStop(1, "#000");
-    c.fillStyle = glow;
-    c.fillRect(0, 0, 720, 518);
-    c.globalCompositeOperation = "lighten";
-    const size = logos.naturalHeight, big = 350, x = 360 - big / 2, y = 30;
-    c.drawImage(logos, logo * size, 0, size, size, x, y, big, big);
-  });
-}
+/** A company's logo, light on black. logos.png holds them side by side: from the first site, and OMEGALabs' from its GitHub. */
+const mark = (logos: HTMLImageElement, logo: number) => set(720, 518, (c) => {
+  const size = logos.naturalHeight, big = 350;
+  c.drawImage(logos, logo * size, 0, size, size, 360 - big / 2, 30, big, big);
+});
 
 function press(canvas: HTMLCanvasElement, logos: HTMLImageElement, serif: string, mono: string) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
   if (!gl) return null;
-  const { program, at } = build(gl, VERTEX, FRAGMENT);
+  const covers = build(gl, `#version 300 es\nin vec2 corner; void main() { gl_Position = vec4(corner, 0., 1.); }`, COVERS), { program, at } = build(gl, VERTEX, FRAGMENT);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
@@ -141,9 +139,24 @@ function press(canvas: HTMLCanvasElement, logos: HTMLImageElement, serif: string
     gl.generateMipmap(gl.TEXTURE_2D);
     return made;
   };
-  const folders = jobs.map((job) => {
+  const target = gl.createFramebuffer();
+  gl.useProgram(covers.program);
+  gl.uniform1i(covers.at("mark"), 2);
+  gl.uniform2f(covers.at("size"), 720, 518);
+  const folders = jobs.map((job, i) => {
+    const art = texture(gl, 1, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 720, 518, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+    const logo = picture(mark(logos, job.logo));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, art, 0);
+    gl.viewport(0, 0, 720, 518);
+    gl.uniform1i(covers.at("which"), i);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.deleteTexture(logo);
     return {
-      art: picture(cover(logos, job.logo)),
+      art,
       back: picture(set(1024, 916, (c) => { c.font = `28px ${mono}`; c.fillText(job.when, 32, 60); })),
       cover: picture(set(1024, 737, (c) => { c.font = `92px ${serif}`; c.textAlign = "right"; c.letterSpacing = "-3px"; c.fillText(job.company, 980, 690); })),
       sheets: (job.sheets.length > 1 ? job.sheets : [null, ...job.sheets]).map((sheet) => picture(set(1024, 846, (c) => {
@@ -155,6 +168,7 @@ function press(canvas: HTMLCanvasElement, logos: HTMLImageElement, serif: string
       }))),
     };
   });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.useProgram(program);
   gl.uniform1i(at("noise"), 0);
   gl.uniform1i(at("art"), 1);
@@ -171,7 +185,7 @@ export default function Folders() {
     const bars = [...stage.current!.querySelectorAll<HTMLElement>(".v3-bar")];
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = new AbortController(), { signal } = stop;
     const page = stage.current!.closest<HTMLElement>(".v3")!, sheet = canvas.current!;
-    let at = NaN, frame = 0, before = 0, front = -1, hovered = -1, ready: ReturnType<typeof press> = null;
+    let at = NaN, speed = 0, frame = 0, before = 0, front = -1, hovered = -1, ready: ReturnType<typeof press> = null;
     const held = jobs.map(() => 0); // 1 while the cursor is on a folder that isn't open: it comes into focus
 
     // Where the scroll is, counted in folders: 0 is the first one, 1.5 is halfway from the second to the third.
@@ -224,10 +238,10 @@ export default function Folders() {
 
     const render = (moving: number) => {
       const near = Math.min(LAST, Math.max(0, Math.round(at))), off = at - near;
-      // Each folder holds still in the middle of its stretch, and the wave moves in between.
-      const position = Math.min(LAST, Math.max(0, near + Math.sign(off) * smooth((Math.abs(off) - 0.2) / 0.3) * 0.5));
-      const open = 1 - smooth((Math.abs(off) - 0.2) / 0.2);
-      const focus = smooth(open / 0.6), hinge = smooth((open - 0.35) / 0.65);
+      const low = Math.min(LAST, Math.max(0, Math.floor(at))), position = Math.min(LAST, low + travel(Math.max(0, at - low)));
+      // It closes over the first half of the way and the next one opens over the second half. Lifting off and folding shut overlap.
+      const open = 1 - Math.min(1, Math.max(0, (Math.abs(off) - REST) / (0.5 - REST)));
+      const focus = settle(open), hinge = settle((open - 0.3) / 0.7);
       const wide = innerWidth > 720, width = items[0].offsetWidth;
 
       const places = items.map((item, i) => {
@@ -246,7 +260,7 @@ export default function Folders() {
       });
       const order = items.map((_, i) => i).sort((a, b) => Number(items[a].style.zIndex) - Number(items[b].style.zIndex));
       // On a phone the text sits right below, so the streaks pull in while a folder is open.
-      const calmer = wide ? 1 : 1 - 0.75 * focus;
+      const calmer = wide ? 1 : 1 - 0.9 * focus;
       print(order, places, items.map((_, i) => (i === near ? hinge : 0)), items.map((_, i) => Math.min(1, (i === near ? 1 - focus : 1) * (0.72 + moving * 0.5) * calmer * (1 - 0.85 * smooth(held[i])))), width);
 
       notes.forEach((note, i) => {
@@ -255,7 +269,7 @@ export default function Folders() {
         note.style.visibility = seen ? "visible" : "hidden";
         note.style.setProperty("--rise", `${(1 - seen) * 18 * (Math.sign(off) || 1) * -1}px`);
       });
-      const low = Math.floor(position), middle = (j: number) => (jobs[j].from + jobs[j].to) / 2;
+      const middle = (j: number) => (jobs[j].from + jobs[j].to) / 2;
       const month = middle(low) + (middle(Math.min(LAST, low + 1)) - middle(low)) * (position - low);
       cursor.current!.style.left = `${(1 - month / MONTHS) * 100}%`;
       if (near !== front) {
@@ -268,15 +282,22 @@ export default function Folders() {
     const tick = (now: number) => {
       const goal = wanted(), dt = Math.min(0.1, (now - before) / 1000);
       before = now;
-      at = calm || Number.isNaN(at) ? goal : goal + (at - goal) * Math.exp(-dt * 11);
-      if (Math.abs(at - goal) < 0.0005) at = goal;
+      if (calm || Number.isNaN(at)) at = goal;
+      // A spring that never swings past: it eases in as well as out, and it has a top speed.
+      const top = Math.max(SPEED, Math.abs(goal - at) * 1.6);
+      for (let left = dt; left > 0; left -= 0.004) {
+        const step = Math.min(left, 0.004);
+        speed = Math.min(top, Math.max(-top, speed + (PULL * PULL * (goal - at) - 2 * PULL * speed) * step));
+        at += speed * step;
+      }
+      if (Math.abs(at - goal) < 0.0005 && Math.abs(speed) < 0.01) { at = goal; speed = 0; }
       let settled = true;
       held.forEach((was, i) => {
         const to = i === hovered ? 1 : 0;
         held[i] = calm ? to : Math.max(0, Math.min(1, was + Math.sign(to - was) * dt * 3.5));
         if (Math.abs(held[i] - to) < 0.02) held[i] = to; else settled = false;
       });
-      render(calm ? 0 : Math.min(1, Math.abs(goal - at) * 4));
+      render(calm ? 0 : Math.min(1, Math.abs(speed) / SPEED));
       frame = at === goal && settled ? 0 : requestAnimationFrame(tick);
     };
     const wake = () => { if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); } };
@@ -299,6 +320,8 @@ export default function Folders() {
       // Next's stand-in fonts may be missing on this computer, and that's fine.
       Promise.allSettled([document.fonts.load(`40px ${serif}`), document.fonts.load(`40px ${mono}`)]),
       logos.decode(),
+      // Drawing the covers is work, so it waits for the hero to settle, or for the first scroll.
+      new Promise<void>((go) => { setTimeout(go, 2800); addEventListener("scroll", () => go(), { once: true, signal }); if (scrollY) go(); }),
     ]).then(([raw]) => {
       if (signal.aborted) return;
       ready = press(sheet, logos, serif, mono);
