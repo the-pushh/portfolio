@@ -80,11 +80,7 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 .v3-confidant.hangs p { left: auto; right: 56px; top: 78px; max-width: 200px; border-radius: 12px 3px 12px 12px; }
 @keyframes v3-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 
-/* Draft only: compare the 2 portraits. */
-.v3-styles { position: absolute; left: 6vw; bottom: 26px; display: flex; gap: 16px; padding: 4px 12px; background: var(--paper); font-size: 14px; }
-.v3 .v3-styles button[aria-pressed="true"] { font-style: italic; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 720px) {
-  .v3-styles { left: 24px; bottom: 14px; }
   .v3-brand { left: 24px; top: 26px; font-size: 22px; }
   .v3-hello { left: 24px; right: 74px; top: 72px; width: auto; transform: none; }
   .v3-hello h1 { margin: 12px 0 14px; }
