@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Ink from "./Ink";
-import { COVERS } from "./covers";
 import { BAYER, INKS, NOISE, build, dot, texture } from "./gl";
 import { jobs } from "./jobs";
 
@@ -67,7 +66,7 @@ void main() {
       vec2 q = clamp(m + vec2(-float(i) * soft * .7, float(i) * soft), vec2(.004), vec2(.996));
       // The picture goes dark at the foot, where the name is.
       float foot = 1. - .88 * smoothstep(.62, .93, q.y + .12 * (q.x - 1.));
-      sum += w * texture(art, vec2(q.x, 1. - q.y)).r * foot;
+      sum += w * texture(art, q).r * foot;
       title += w * smoothstep(.3, .6, texture(type, q + name).r);
       most += w;
     }
@@ -112,38 +111,42 @@ function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, w
   return y + height;
 }
 
-function press(canvas: HTMLCanvasElement, serif: string, mono: string) {
+/** A cover: the company's logo, lit on a dark folder. logos.png holds them side by side, from the first site, and OMEGALabs' from its GitHub. */
+function cover(logos: HTMLImageElement, logo: number) {
+  return set(720, 518, (c) => {
+    const glow = c.createRadialGradient(560, 70, 0, 560, 70, 640);
+    glow.addColorStop(0, "#484848");
+    glow.addColorStop(0.5, "#161616");
+    glow.addColorStop(1, "#000");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 720, 518);
+    c.globalCompositeOperation = "lighten";
+    const size = logos.naturalHeight, big = 350, x = 360 - big / 2, y = 30;
+    c.drawImage(logos, logo * size, 0, size, size, x, y, big, big);
+  });
+}
+
+function press(canvas: HTMLCanvasElement, logos: HTMLImageElement, serif: string, mono: string) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
   if (!gl) return null;
-  const covers = build(gl, `#version 300 es\nin vec2 corner; void main() { gl_Position = vec4(corner, 0., 1.); }`, COVERS), { program, at } = build(gl, VERTEX, FRAGMENT);
+  const { program, at } = build(gl, VERTEX, FRAGMENT);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  const words = (sheet: HTMLCanvasElement) => {
+  const picture = (sheet: HTMLCanvasElement) => {
     const made = texture(gl, 2, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet);
     gl.generateMipmap(gl.TEXTURE_2D);
     return made;
   };
-  const target = gl.createFramebuffer();
-  gl.useProgram(covers.program);
-  const folders = jobs.map((job, i) => {
-    const art = texture(gl, 1, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 720, 518, 0, gl.RED, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, art, 0);
-    gl.viewport(0, 0, 720, 518);
-    gl.uniform1i(covers.at("which"), i);
-    gl.uniform2f(covers.at("size"), 720, 518);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.generateMipmap(gl.TEXTURE_2D);
+  const folders = jobs.map((job) => {
     return {
-      art,
-      back: words(set(1024, 916, (c) => { c.font = `28px ${mono}`; c.fillText(job.when, 32, 60); })),
-      cover: words(set(1024, 737, (c) => { c.font = `92px ${serif}`; c.textAlign = "right"; c.letterSpacing = "-3px"; c.fillText(job.company, 980, 690); })),
-      sheets: (job.sheets.length > 1 ? job.sheets : [null, ...job.sheets]).map((sheet) => words(set(1024, 846, (c) => {
+      art: picture(cover(logos, job.logo)),
+      back: picture(set(1024, 916, (c) => { c.font = `28px ${mono}`; c.fillText(job.when, 32, 60); })),
+      cover: picture(set(1024, 737, (c) => { c.font = `92px ${serif}`; c.textAlign = "right"; c.letterSpacing = "-3px"; c.fillText(job.company, 980, 690); })),
+      sheets: (job.sheets.length > 1 ? job.sheets : [null, ...job.sheets]).map((sheet) => picture(set(1024, 846, (c) => {
         if (!sheet) return;
         c.font = `66px ${serif}`;
         const y = wrap(c, sheet.title, 56, 108, 900, 80);
@@ -152,7 +155,6 @@ function press(canvas: HTMLCanvasElement, serif: string, mono: string) {
       }))),
     };
   });
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.useProgram(program);
   gl.uniform1i(at("noise"), 0);
   gl.uniform1i(at("art"), 1);
@@ -285,21 +287,21 @@ export default function Folders() {
       item.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovered = i; wake(); } }, { signal });
       item.addEventListener("pointerleave", () => { hovered = -1; wake(); }, { signal });
     });
-    // The switch at the top changes the inks.
-    const dyed = new MutationObserver(wake);
-    dyed.observe(page, { attributeFilter: ["data-look"] });
+    // The switch changes the inks. This can't wait for the next frame: see burn.ts.
+    addEventListener("look", () => { if (!Number.isNaN(at)) render(0); }, { signal });
 
     const css = getComputedStyle(stage.current!), serif = css.fontFamily, mono = `${css.getPropertyValue("--font-mono") || "monospace"}, monospace`;
     const plain = () => stage.current?.classList.add("plain"); // no graphics card: boxes with names
+    const logos = new Image();
+    logos.src = "/draft/logos.png";
     Promise.all([
       fetch("/draft/face.bin", { signal }).then((r) => { if (!r.ok) throw new Error(`face.bin: ${r.status}`); return r.arrayBuffer(); }),
       // Next's stand-in fonts may be missing on this computer, and that's fine.
       Promise.allSettled([document.fonts.load(`40px ${serif}`), document.fonts.load(`40px ${mono}`)]),
-      // Drawing the covers is work, so it waits for the hero to settle, or for the first scroll.
-      new Promise<void>((go) => { setTimeout(go, 2800); addEventListener("scroll", () => go(), { once: true, signal }); if (scrollY) go(); }),
+      logos.decode(),
     ]).then(([raw]) => {
       if (signal.aborted) return;
-      ready = press(sheet, serif, mono);
+      ready = press(sheet, logos, serif, mono);
       if (!ready) return plain();
       const { gl } = ready;
       texture(gl, 0, gl.NEAREST, gl.REPEAT);
@@ -311,7 +313,6 @@ export default function Folders() {
 
     return () => {
       stop.abort();
-      dyed.disconnect();
       cancelAnimationFrame(frame);
     };
   }, []);

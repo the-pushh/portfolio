@@ -93,7 +93,7 @@ void main() {
   color = vec4(ink * a, a);
 }`;
 
-export default function Portrait({ look }: { look: Look }) {
+export default function Portrait() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -106,8 +106,7 @@ export default function Portrait({ look }: { look: Look }) {
     let frame = 0, began = 0, visible = true, w = 0, h = 0, full = 0, ratio = 1;
 
     const { program, at } = build(gl, SHEET, PRINT);
-    const css = getComputedStyle(sheet), rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
-    const ink = rgb("--ink"), paper = rgb("--paper"), liquid = look === "liquid";
+    const page = sheet.closest<HTMLElement>(".v3")!, css = getComputedStyle(sheet), rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -117,6 +116,7 @@ export default function Portrait({ look }: { look: Look }) {
     const draw = (now: number) => {
       frame = 0;
       if (!began || !w) return;
+      const look: Look = page.dataset.look === "liquid" ? "liquid" : "print", liquid = look === "liquid", ink = rgb("--ink"), paper = rgb("--paper");
       const drawn = calm ? 1 : Math.min(1, (now - began) / DRAWN);
       trail = trail.filter((drop) => now - drop.born < DRY * 1000);
       const drops = new Float32Array(TRAIL * 4), wet = new Float32Array(TRAIL);
@@ -191,6 +191,8 @@ export default function Portrait({ look }: { look: Look }) {
       wake();
     }).catch((error) => { if (!signal.aborted) console.error(error); });
 
+    // The other version, drawn before the browser takes its picture of the page.
+    addEventListener("look", () => { cancelAnimationFrame(frame); draw(performance.now()); }, { signal });
     if (!calm) {
       addEventListener("scroll", () => { if (visible) wake(); }, { passive: true, signal });
       addEventListener("pointermove", (e) => {
@@ -211,7 +213,7 @@ export default function Portrait({ look }: { look: Look }) {
       watched.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [look]);
+  }, []);
 
   return <canvas className="v3-portrait" ref={canvas} role="img" aria-label="Bitmap close-up of Pushkar smiling in sunglasses, windblown hair streaking across the page" />;
 }

@@ -1,6 +1,8 @@
 export type Sheet = { title: string; text: string };
 export type Job = {
   slug: string;
+  /** Its place in public/draft/logos.png. */
+  logo: number;
   company: string;
   role: string;
   when: string;
@@ -21,6 +23,7 @@ export type Job = {
 export const jobs: Job[] = [
   {
     slug: "omegalabs",
+    logo: 4,
     company: "OMEGALabs",
     role: "Founding Engineer",
     when: "Oct 2024 to Oct 2026",
@@ -39,6 +42,7 @@ export const jobs: Job[] = [
   },
   {
     slug: "foliox",
+    logo: 0,
     company: "folioX",
     role: "Founding Engineer",
     when: "Dec 2023 to Sept 2024",
@@ -51,6 +55,7 @@ export const jobs: Job[] = [
   },
   {
     slug: "ngram",
+    logo: 1,
     company: "ngram",
     role: "SDE Intern",
     when: "Jan to Aug 2023",
@@ -63,6 +68,7 @@ export const jobs: Job[] = [
   },
   {
     slug: "nuance",
+    logo: 2,
     company: "Nuance",
     role: "SDE Intern",
     when: "May to Jul 2022",
@@ -75,6 +81,7 @@ export const jobs: Job[] = [
   },
   {
     slug: "onboardstudio",
+    logo: 3,
     company: "OnboardStudio",
     role: "Co-founder and developer",
     when: "Mar to Oct 2022",
