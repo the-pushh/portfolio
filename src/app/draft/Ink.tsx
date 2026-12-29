@@ -111,7 +111,7 @@ export default function Ink({ children, forms }: { children: ReactNode; forms?: 
     const prepare = () => {
       press ??= start(sheet);
       if (!press) return false;
-      const ratio = Math.min(2, devicePixelRatio || 1), style = getComputedStyle(el), now = [el.offsetWidth, el.offsetHeight, ratio, style.fontSize, style.color].join();
+      const ratio = Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(1.5e6 / (el.offsetWidth * el.offsetHeight)))), style = getComputedStyle(el), now = [el.offsetWidth, el.offsetHeight, ratio, style.fontSize, style.color].join();
       if (now === traced) return true;
       traced = now;
       const { gl, where } = press;
@@ -124,7 +124,7 @@ export default function Ink({ children, forms }: { children: ReactNode; forms?: 
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.uniform2f(where("size"), width, height);
       gl.uniform1f(where("ratio"), ratio);
-      gl.uniform1f(where("spread"), parseFloat(style.fontSize) * SPREAD);
+      gl.uniform1f(where("spread"), Math.min(26, parseFloat(style.fontSize) * SPREAD));
       const [r, g, b] = getComputedStyle(el.parentElement!).color.match(/[\d.]+/g)!.map((n) => Number(n) / 255);
       gl.uniform3f(where("ink"), r, g, b);
       return true;

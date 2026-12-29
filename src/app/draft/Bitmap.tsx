@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // Its shoulders and chest thin out into loose cells, so it has no edge.
 const W = 1422, TOP = 275, H = 1926; // where the figure sits inside its own picture
 const COLUMNS = 300, ROWS = 348, TRAIL = 14; // the size of tone.bin
-const REACH = 110; // px around the cursor that smears
+const REACH = 70; // px around the cursor that smears
 const DRY = 1.3; // seconds until it settles
 const DRAWN = 2600; // ms it takes to come up
 
@@ -16,7 +16,7 @@ void main() { gl_Position = vec4(corner, 0., 1.); }`;
 const DITHER = `#version 300 es
 precision highp float;
 uniform vec2 size;
-uniform vec3 at, ink; // at: left, top, scale
+uniform vec3 at, ink, paper; // at: left, top, scale
 uniform float ratio, drawn, gone, cell;
 uniform vec4 drops[${TRAIL}];
 uniform float wet[${TRAIL}];
@@ -46,18 +46,22 @@ void main() {
 
   float d = distance(here, at.xy + vec2(720., 760.) * at.z) / at.z;
 
-  float v = t.r * t.g + .16 * min(swell, 1.) * t.g;
-  v *= smoothstep(0., .35, drawn * 1.35 - d / 2600.);
+  float shown = smoothstep(0., .35, drawn * 1.35 - d / 2600.);
   // Leaving the page, the picture thins into grain from the bottom up.
-  v *= 1. - smoothstep(0., .75, gone * 1.9 - (1. - uv.y) * .9);
-  float shade = step(bayer(c), v - .008);
-  color = vec4(ink * shade, shade);
+  shown *= 1. - smoothstep(0., .75, gone * 1.9 - (1. - uv.y) * .9);
+  // The figure brings its own paper, so the big word stays behind it.
+  float grid = bayer(c) + .008, solid = step(grid, t.g * shown), shade = step(grid, (t.r + .16 * min(swell, 1.)) * t.g * shown);
+  color = vec4(mix(paper * solid, ink, shade), max(solid, shade));
 }`;
 
-/** Where the figure stands: on the right of a wide page, along the bottom of a phone. */
+/** Where the figure sits: off the grid, in front of the big word. */
 function stand(w: number, h: number) {
-  const wide = w > 720, scale = wide ? Math.min((h * 0.95) / (H - TOP), (w * 0.56) / W) : Math.min((w * 1.16) / W, (h * 0.56) / (H - TOP));
-  return { wide, scale, left: wide ? w - W * scale : (w - W * scale) / 2, top: h - H * scale + 8 };
+  const wide = w > 720, tall = H - TOP;
+  const scale = wide ? Math.min((h * 0.475) / tall, (w * 0.28) / W) : Math.min((w * 0.58) / W, (h * 0.31) / tall);
+  // The top of the small letters in "heavy". The sweater overlaps it a little.
+  const letters = h - 0.625 * (wide ? Math.min(w * 0.34, innerHeight * 0.56) : w * 0.37);
+  const middle = { x: w * (wide ? 0.56 : 0.54), y: letters - tall * scale * 0.36 };
+  return { scale, left: middle.x - (W * scale) / 2, top: middle.y - (TOP + tall / 2) * scale };
 }
 
 function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
@@ -87,7 +91,8 @@ export default function Bitmap() {
     let frame = 0, began = 0, visible = true, w = 0, h = 0, full = 0, ratio = 1;
 
     const { program, at } = build(gl, SHEET, DITHER);
-    const ink = getComputedStyle(sheet).getPropertyValue("--ink").trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
+    const css = getComputedStyle(sheet), rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
+    const ink = rgb("--ink"), paper = rgb("--paper");
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -109,10 +114,11 @@ export default function Bitmap() {
       gl.uniform2f(at("size"), w, full);
       gl.uniform3f(at("at"), left, top, scale);
       gl.uniform3f(at("ink"), ...ink);
+      gl.uniform3f(at("paper"), ...paper);
       gl.uniform1f(at("ratio"), ratio);
       gl.uniform1f(at("drawn"), 1 - Math.pow(1 - drawn, 1.6));
       gl.uniform1f(at("gone"), calm ? 0 : Math.min(1, Math.max(0, (scrollY / h - 0.1) / 0.85)));
-      gl.uniform1f(at("cell"), Math.max(1, Math.round((W * scale * ratio) / 270)) / ratio);
+      gl.uniform1f(at("cell"), Math.max(Math.ceil(1.5 * ratio), Math.round((W * scale * ratio) / 270)) / ratio);
       gl.uniform4fv(at("drops"), drops);
       gl.uniform1fv(at("wet"), wet);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
