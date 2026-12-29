@@ -47,7 +47,6 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 [data-look="liquid"] .v3-hero h1 span span { display: block; }
 [data-look="liquid"] .v3-credits { background: none; }
 [data-look="liquid"] .v3-slot { height: 30svh; }
-[data-look="liquid"] .v3-item { --ink: #180630; color: var(--ink); }
 /* Clear paper around small type, so the dots never touch it. */
 .v3-top a, .v3-note { text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 5px var(--paper); }
 
@@ -62,35 +61,37 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 
 /* Folders */
 .v3-work { position: relative; }
-.v3-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --size: min(31vw, 46svh); }
+.v3-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --size: min(34vw, 52svh); }
+.v3-folders { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 76px); pointer-events: none; }
 .v3-wave { position: absolute; inset: 0; }
-.v3-item { position: absolute; left: 50%; top: 45%; width: var(--size); height: calc(var(--size) * 0.8); container-type: inline-size; transform-style: preserve-3d; cursor: pointer; will-change: transform; --open: 0; }
-.v3-back, .v3-sheet, .v3-flap { position: absolute; border-radius: 3cqw; }
-.v3-back { inset: 0; background: var(--color); border-top-left-radius: 0; box-shadow: inset 0 0 1cqw #0004, 0 2cqw 5cqw #0002; }
-.v3-back::before { content: ""; position: absolute; left: 0; top: -9cqw; width: 40%; height: 10cqw; background: var(--color); border-radius: 2.5cqw 5cqw 0 0; }
-.v3-sheet { inset: 1% 5% 6%; padding: 5cqw; display: flex; flex-direction: column; gap: 2cqw; background: #fffef9; border-radius: 1cqw; box-shadow: 0 0 1.2cqw #0003; font-size: 3.7cqw; line-height: 1.5; transform: translate3d(calc(var(--open) * 11%), calc(var(--open) * -26%), 2px) rotate(calc(1deg + var(--open) * 3deg)); }
-.v3-sheet.behind { transform: translate3d(calc(var(--open) * -9%), calc(var(--open) * -62%), 1px) rotate(calc(-1deg - var(--open) * 3deg)); }
-.v3-sheet.blank { background: #f1eee5; transform: translate3d(calc(var(--open) * -4%), calc(var(--open) * -32%), 1px) rotate(calc(-2deg - var(--open) * 2deg)); }
-.v3-sheet b { font-size: 5cqw; line-height: 1.25; }
-.v3-flap { inset: 10% 0 0; background: linear-gradient(#fff5, #fff0), var(--color); box-shadow: inset 0 0.5cqw 0.4cqw #fff8, 0 -0.3cqw 1.2cqw #0002; transform-origin: bottom; transform: translateZ(4px) rotateX(calc(-3deg - var(--open) * 52deg)); }
-.v3-flap .v3-fleuron { position: absolute; left: 7%; bottom: 9%; width: 15cqw; color: var(--ink); opacity: 0.16; }
-.v3-label { position: absolute; right: 6%; top: 10%; padding: 3cqw 4cqw; background: #fffcf4; border-radius: 1cqw; font-size: 3.1cqw; line-height: 1.5; box-shadow: 0 0.3cqw 0.6cqw #0002; }
-.v3-label b { display: block; font-size: 5.6cqw; line-height: 1.3; }
+/* What you click. Folders.tsx draws the folders on the canvas, in the same places. */
+.v3-item { position: absolute; left: 50%; top: 47%; display: grid; place-items: center; width: var(--size); height: calc(var(--size) * 0.8); border: 1px solid; background: var(--paper); cursor: pointer; opacity: 0; }
+.plain .v3-item { opacity: 1; }
 
-.v3-note { position: absolute; left: calc(50% + 2.5vw); top: 47%; width: min(36vw, 480px); transform: translateY(calc(-50% + var(--rise, 0px))); opacity: 0; z-index: 200; }
-.v3-note h2 { font-size: clamp(23px, 2.35vw, 36px); font-weight: 400; line-height: 1.25; letter-spacing: -0.02em; margin: 10px 0 12px; text-wrap: balance; }
-.v3-note p { font-size: 15px; }
-.v3-note .v3-when { color: var(--ink); }
-.v3-note .v3-role { font-style: italic; margin-bottom: 14px; }
-.v3-note .v3-number { margin-top: 18px; }
-.v3-number b { font-size: 26px; font-weight: 400; color: var(--ink); margin-right: 6px; }
+.v3-note { position: absolute; left: calc(50% + 2.5vw); top: 47%; width: min(41.5vw, 620px); transform: translateY(calc(-50% + var(--rise, 0px))); opacity: 0; z-index: 200; }
+.v3-note h2 { font-size: clamp(26px, 3.1vw, 50px); font-weight: 400; line-height: 1.14; letter-spacing: -0.035em; margin: 0 0 18px; text-wrap: balance; }
+.v3-note p { max-width: 50ch; font-size: 15px; }
+/* The same table as the credits under the hero. */
+.v3-facts { display: grid; grid-template-columns: 1fr 1.25fr; margin: 26px 0 0; border: solid var(--ink); border-width: 1px 0; background: var(--paper); text-shadow: none; }
+.v3-facts div { padding: 8px 16px 11px; }
+.v3-facts div:nth-child(even) { border-left: 1px solid var(--ink); }
+.v3-facts div:nth-child(odd) { padding-left: 0; }
+.v3-facts div:nth-child(n + 3) { border-top: 1px solid var(--ink); }
+.v3-facts div:nth-child(3):last-child { grid-column: 1 / -1; }
+.v3-facts dt { font: 11px/1.7 var(--font-mono), monospace; }
+.v3-facts dd { margin: 0; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; }
+.v3-facts b { position: relative; font-weight: 400; }
+/* Circled by hand when you point at it. */
+.v3-facts svg { position: absolute; left: -9px; top: -7px; width: calc(100% + 18px); height: calc(100% + 13px); overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+.v3-facts path { vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.55s ease-out, opacity 0s 0.55s; }
+.v3-facts div:hover path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.55s ease-out, opacity 0s; }
 
-.v3-time { position: absolute; left: 6vw; right: 6vw; bottom: 34px; height: 54px; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, var(--paper)); z-index: 210; }
-.v3-time span { position: absolute; bottom: 0; transform: translateX(-100%); font-size: 12px; color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
-.v3 .v3-bar { position: absolute; top: calc(var(--row) * 10px); height: 10px; background: var(--color); opacity: 0.45; transition: opacity 0.25s; }
-.v3 .v3-bar::after { content: ""; position: absolute; inset: -8px 0; }
-.v3 .v3-bar[aria-current="true"], .v3 .v3-bar:hover { opacity: 1; }
-.v3-time i { position: absolute; top: -14px; width: 2px; height: 36px; background: var(--ink); pointer-events: none; }
+.v3-time { position: absolute; left: 6vw; right: 6vw; bottom: 26px; height: 50px; border-top: 1px solid var(--ink); z-index: 210; }
+.v3-time span { position: absolute; bottom: 0; transform: translateX(-100%); font: 11px/1.7 var(--font-mono), monospace; }
+.v3 .v3-bar { position: absolute; top: calc(var(--row) * 9px - 1px); height: 10px; border: 1px solid var(--ink); background: var(--paper); transition: background 0.25s; }
+.v3 .v3-bar::after { content: ""; position: absolute; inset: -9px 0; }
+.v3 .v3-bar[aria-current="true"], .v3 .v3-bar:hover { background: var(--ink); }
+.v3-time i { position: absolute; top: -14px; width: 1px; height: 36px; background: var(--ink); pointer-events: none; }
 
 .v3-next { display: grid; place-items: center; min-height: 70svh; padding: 6vw; text-align: center; font-style: italic; color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
 
@@ -127,14 +128,16 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
   .v3-credits div:nth-child(4) { grid-column: 1 / -1; grid-row: 3; padding-left: 0; border-left: 0; }
   .v3-credits div:nth-child(5) { padding-left: 10px; border-left: 1px solid var(--ink); }
   .v3-credits dd { font-size: 14px; }
-  .v3-stage { --size: min(52vw, 23svh); }
-  .v3-item { top: 25%; }
-  .v3-note { left: 24px; right: 24px; top: auto; bottom: 104px; width: auto; transform: translateY(var(--rise, 0px)); }
-  .v3-note h2 { font-size: 20px; margin: 4px 0 6px; }
-  .v3-note p { font-size: 13px; line-height: 1.55; }
-  .v3-note .v3-role { margin-bottom: 6px; }
-  .v3-note .v3-number { margin-top: 6px; }
-  .v3-time { left: 24px; right: 24px; bottom: 22px; }
+  .v3-stage { --size: min(60vw, 27svh); }
+  .v3-item { top: 28%; }
+  .v3-folders { height: calc(100% - 66px); }
+  .v3-note { left: 24px; right: 24px; top: auto; bottom: 92px; width: auto; transform: translateY(var(--rise, 0px)); }
+  .v3-note h2 { font-size: 24px; margin: 0 0 8px; }
+  .v3-note p { font-size: 13px; line-height: 1.5; }
+  .v3-facts { margin-top: 12px; }
+  .v3-facts div { padding: 5px 10px 7px; }
+  .v3-facts dd { font-size: 13px; line-height: 1.35; }
+  .v3-time { left: 24px; right: 24px; bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .v3-confidant.hangs, .v3-ink.forms, .v3-bloom { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .v3-look .v3-fleuron { transition: none; } }

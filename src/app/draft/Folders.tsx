@@ -2,22 +2,167 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Ink from "./Ink";
-import { Fleuron } from "./Logo";
+import { COVERS } from "./covers";
+import { INKS, NOISE, build, dot, texture } from "./gl";
 import { jobs } from "./jobs";
 
 const LAST = jobs.length - 1, LEAD = 0.45, SPAN = LAST + LEAD * 2;
 const MONTHS = 60;
+const STREAK = 1.5; // how far a cover's ink can run past its left edge, in folder widths
 const smooth = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
+// Every part of a folder is 1 flat sheet, and every dot of it is 1 flat ink, on the same grid as the hero's portrait.
+const VERTEX = `#version 300 es
+in vec2 corner;
+uniform mat4 place;
+uniform vec4 box; // the part inside its folder: left, top, right, bottom
+uniform vec2 size, center;
+uniform float run;
+out vec2 uv;
+void main() {
+  uv = corner * .5 + .5;
+  uv.x = mix(-run, 1., uv.x);
+  vec4 p = place * vec4(mix(box.xy, box.zw, uv), 0., 1.);
+  gl_Position = vec4((p.xy + center * p.w) / size * 2. - p.w, 0., p.w);
+  gl_Position.y *= -1.;
+}`;
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform vec4 box;
+uniform vec3 ink, paper;
+uniform float wind, radius, liquid, cell;
+uniform int part; // 0 the back with its tab, 1 a sheet of paper, 2 the cover
+uniform sampler2D noise, art, type;
+out vec4 color;
+
+float round2(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+
+void main() {
+  vec2 all = box.zw - box.xy, p = uv * all;
+  ivec2 c = ivec2(gl_FragCoord.xy / cell);
+  float grain = texelFetch(noise, c & ${NOISE - 1}, 0).r, other = texelFetch(noise, (c + ivec2(47, 71)) & ${NOISE - 1}, 0).r;
+  float l, there = 1., d, words = 0.;
+  if (part == 0) {
+    float tab = all.x * .095;
+    d = round2(p - vec2(all.x * .5, (all.y + tab) * .5), vec2(all.x, all.y - tab) * .5, radius);
+    d = min(d, round2(p - vec2(all.x * .2, tab), vec2(all.x * .2, tab), radius));
+    l = liquid > .5 ? .68 : 1.;
+    words = texture(type, uv).r;
+  } else if (part == 1) {
+    d = round2(p - all * .5, all * .5, radius * .3);
+    l = 1.;
+    words = texture(type, uv).r;
+  } else {
+    // Out of focus, every row of the cover runs off to the left, like the portrait does.
+    d = round2(p - all * .5, all * .5, radius);
+    float edge = mix(-.12, .6, wind), far = max(0., edge - uv.x), run = far * far / (far + .07);
+    float row = sin(uv.y * 41.) * .5 + sin(uv.y * 17. + 2.) * .5, soft = min(run * .035, .022), sum = 0., most = 0.;
+    vec2 m = vec2(uv.x + run * .93, uv.y);
+    for (int i = -3; i <= 3; i++) {
+      float w = exp(-float(i * i) * .22);
+      vec2 q = clamp(m + vec2(-float(i) * soft * .7, float(i) * soft), vec2(.004), vec2(.996));
+      // The picture goes dark at the foot, where the name is.
+      float foot = 1. - .88 * smoothstep(.62, .93, q.y + .12 * (q.x - 1.));
+      sum += w * mix(texture(art, vec2(q.x, 1. - q.y)).r * foot, 1., smoothstep(.3, .6, texture(type, q).r));
+      most += w;
+    }
+    l = sum / most;
+    float loose = smoothstep(.0, .35, wind), keep = exp(-pow(run / (.62 * (1. + .5 * row)), 2.));
+    there = uv.x > 0. ? mix(1., keep, loose) : keep * loose;
+    if (uv.x < radius / all.x || loose > 0.) d = mix(d, min(d, max(-uv.y, uv.y - 1.) * all.y), uv.x < .3 ? loose : 0.);
+    if (liquid > .5) l = mix(l, min(l, .3 + l * .35), 1. - exp(-run * 5.));
+  }
+  float line = step(-d, max(1e-3, fwidth(d)) * cell);
+  if (d > 0. || there < other) discard;
+  // A hairline around each part, so 2 of them never run together.
+  if (part == 2) l = mix(l, liquid > .5 ? .5 : 1., line * step(.02, uv.x) * step(.5, there)); else words = max(words, line);
+  l = clamp(l, 0., .999);
+  ${INKS}
+  // Small type stays smooth. Only pictures are dithered.
+  color = vec4(mix(liquid > .5 ? purple : l > grain ? paper : ink, liquid > .5 ? inks[0] : ink, words), 1.);
+}`;
+
+/** The words on a part, as a picture for the shader: white where there's ink. */
+function set(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
+  const sheet = document.createElement("canvas");
+  sheet.width = width;
+  sheet.height = height;
+  const c = sheet.getContext("2d")!;
+  c.fillRect(0, 0, width, height);
+  c.fillStyle = "#fff";
+  draw(c);
+  return sheet;
+}
+function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, height: number) {
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (line && c.measureText(`${line} ${word}`).width > width) { c.fillText(line, x, y); y += height; line = word; }
+    else line = line ? `${line} ${word}` : word;
+  }
+  c.fillText(line, x, y);
+  return y + height;
+}
+
+function press(canvas: HTMLCanvasElement, serif: string, mono: string) {
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
+  if (!gl) return null;
+  const covers = build(gl, `#version 300 es\nin vec2 corner; void main() { gl_Position = vec4(corner, 0., 1.); }`, COVERS), { program, at } = build(gl, VERTEX, FRAGMENT);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const words = (sheet: HTMLCanvasElement) => {
+    const made = texture(gl, 2, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return made;
+  };
+  const target = gl.createFramebuffer();
+  gl.useProgram(covers.program);
+  const folders = jobs.map((job, i) => {
+    const art = texture(gl, 1, gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 720, 518, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, art, 0);
+    gl.viewport(0, 0, 720, 518);
+    gl.uniform1i(covers.at("which"), i);
+    gl.uniform2f(covers.at("size"), 720, 518);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return {
+      art,
+      back: words(set(1024, 916, (c) => { c.font = `28px ${mono}`; c.fillText(job.when, 32, 60); })),
+      cover: words(set(1024, 737, (c) => { c.font = `92px ${serif}`; c.textAlign = "right"; c.letterSpacing = "-3px"; c.fillText(job.company, 980, 690); })),
+      sheets: (job.sheets.length > 1 ? job.sheets : [null, ...job.sheets]).map((sheet) => words(set(1024, 846, (c) => {
+        if (!sheet) return;
+        c.font = `66px ${serif}`;
+        const y = wrap(c, sheet.title, 56, 108, 900, 80);
+        c.font = `41px ${serif}`;
+        wrap(c, sheet.text, 56, y + 6, 900, 62);
+      }))),
+    };
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.useProgram(program);
+  gl.uniform1i(at("noise"), 0);
+  gl.uniform1i(at("art"), 1);
+  gl.uniform1i(at("type"), 2);
+  return { gl, at, folders };
+}
+
 export default function Folders() {
-  const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), cursor = useRef<HTMLElement>(null);
+  const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), cursor = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const items = [...stage.current!.querySelectorAll<HTMLElement>(".v3-item")];
     const notes = [...stage.current!.querySelectorAll<HTMLElement>(".v3-note")];
     const bars = [...stage.current!.querySelectorAll<HTMLElement>(".v3-bar")];
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let at = NaN, frame = 0, before = 0, front = -1;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = new AbortController(), { signal } = stop;
+    const page = stage.current!.closest<HTMLElement>(".v3")!, sheet = canvas.current!;
+    let at = NaN, frame = 0, before = 0, front = -1, hovered = -1, ready: ReturnType<typeof press> = null;
+    const held = jobs.map(() => 0); // 1 while the cursor is on a folder that isn't open: it comes into focus
 
     // Where the scroll is, counted in folders: 0 is the first one, 1.5 is halfway from the second to the third.
     const wanted = () => {
@@ -25,7 +170,49 @@ export default function Folders() {
       return Math.min(1, Math.max(0, -box.top / (box.height - innerHeight))) * SPAN - LEAD;
     };
 
-    const render = () => {
+    const print = (order: number[], places: DOMMatrix[], open: number[], wind: number[], width: number) => {
+      const box = sheet.getBoundingClientRect();
+      if (!ready || box.bottom < 0 || box.top > innerHeight) return;
+      const { gl, at: spot, folders } = ready, liquid = page.dataset.look === "liquid", css = getComputedStyle(page);
+      const rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
+      const ratio = Math.min(3, Math.max(1, devicePixelRatio || 1));
+      const w = sheet.clientWidth, h = sheet.clientHeight, height = width * 0.8;
+      if (sheet.width !== Math.round(w * ratio) || sheet.height !== Math.round(h * ratio)) { sheet.width = Math.round(w * ratio); sheet.height = Math.round(h * ratio); }
+      gl.viewport(0, 0, sheet.width, sheet.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(spot("size"), w, h);
+      gl.uniform2f(spot("center"), items[0].offsetLeft, items[0].offsetTop);
+      gl.uniform3f(spot("ink"), ...rgb("--ink"));
+      gl.uniform3f(spot("paper"), ...rgb("--paper"));
+      gl.uniform1f(spot("liquid"), liquid ? 1 : 0);
+      gl.uniform1f(spot("cell"), dot(ratio));
+      gl.uniform1f(spot("radius"), width * 0.028);
+      const part = (kind: number, place: DOMMatrix, [x0, y0, x1, y1]: number[], type: WebGLTexture) => {
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, type);
+        gl.uniform1i(spot("part"), kind);
+        gl.uniformMatrix4fv(spot("place"), false, place.toFloat32Array());
+        gl.uniform4f(spot("box"), x0, y0, x1, y1);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      for (const i of order) {
+        const o = open[i], folder = folders[i], x = width / 2, y = height / 2, two = jobs[i].sheets.length > 1;
+        gl.uniform1f(spot("run"), 0);
+        part(0, places[i], [-x, -y - width * 0.095, x, y], folder.back);
+        const paper = [-x * 0.9, -y * 0.93, x * 0.9, y * 0.93];
+        // The sheets slide up out of the folder as it opens.
+        part(1, places[i].translate(-width * (two ? 0.08 : 0.035) * o, -height * (two ? 0.56 : 0.34) * o, 1).rotate(0, 0, -1 - o * 3), paper, folder.sheets[0]);
+        part(1, places[i].translate(width * 0.09 * o, -height * 0.27 * o, 2).rotate(0, 0, 1 + o * 2), paper, folder.sheets[1]);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, folder.art);
+        gl.uniform1f(spot("run"), wind[i] > 0.01 ? STREAK : 0);
+        gl.uniform1f(spot("wind"), wind[i]);
+        part(2, places[i].translate(0, y, 4).rotate(-3 - o * 22, 0, 0), [-x, -height * 0.9, x, 0], folder.cover);
+      }
+    };
+
+    const render = (moving: number) => {
       const near = Math.min(LAST, Math.max(0, Math.round(at))), off = at - near;
       // Each folder holds still in the middle of its stretch, and the wave moves in between.
       const position = Math.min(LAST, Math.max(0, near + Math.sign(off) * smooth((Math.abs(off) - 0.2) / 0.3) * 0.5));
@@ -33,18 +220,25 @@ export default function Folders() {
       const focus = smooth(open / 0.6), hinge = smooth((open - 0.35) / 0.65);
       const wide = innerWidth > 720, width = items[0].offsetWidth;
 
-      items.forEach((item, i) => {
+      const places = items.map((item, i) => {
         const d = i - position, show = i === near, t = show ? focus : 0, rest = 1 - t;
         const z = -d * 0.62 - (show ? 0 : Math.sign(i - near) * (wide ? 0.95 : 0.8) * focus);
         // The others step out of the way of the open folder and its text.
         const away = show ? 0 : Math.sign(i - near) * focus * width;
-        item.style.zIndex = String(show && t > 0.1 ? 100 : 50 - i);
-        item.style.transform = `translate(-50%,-50%) perspective(${width * 3.82 * (1 + 2 * t)}px)
+        const place = new DOMMatrix(`perspective(${width * 3.82 * (1 + 2 * t)}px)
           translate3d(${away * (wide ? 0.42 : 0.3) - (wide ? width * 0.62 * t : 0)}px,${away * (wide ? 0.5 : 0) + width * 0.12 * t}px,0)
           rotateX(${34 * rest}deg) rotateY(${-50 * rest}deg) translateZ(${width * z * rest}px)
-          rotateZ(${-0.34 * d * rest}rad) scale(${1 + 0.06 * t})`;
-        item.style.setProperty("--open", String(show ? hinge : 0));
+          rotateZ(${-0.34 * d * rest}rad) scale(${1 + 0.06 * t})`);
+        // The element itself is empty. It's what you can click.
+        item.style.zIndex = String(show && t > 0.1 ? 100 : 50 - i);
+        item.style.transform = `translate(-50%,-50%) ${place}`;
+        return place;
       });
+      const order = items.map((_, i) => i).sort((a, b) => Number(items[a].style.zIndex) - Number(items[b].style.zIndex));
+      // On a phone the text sits right below, so the streaks pull in while a folder is open.
+      const calmer = wide ? 1 : 1 - 0.75 * focus;
+      print(order, places, items.map((_, i) => (i === near ? hinge : 0)), items.map((_, i) => Math.min(1, (i === near ? 1 - focus : 1) * (0.72 + moving * 0.5) * calmer * (1 - 0.85 * smooth(held[i])))), width);
+
       notes.forEach((note, i) => {
         const seen = i === near ? smooth((open - 0.45) / 0.55) : 0;
         note.style.opacity = String(seen);
@@ -66,17 +260,51 @@ export default function Folders() {
       before = now;
       at = calm || Number.isNaN(at) ? goal : goal + (at - goal) * Math.exp(-dt * 11);
       if (Math.abs(at - goal) < 0.0005) at = goal;
-      render();
-      frame = at === goal ? 0 : requestAnimationFrame(tick);
+      let settled = true;
+      held.forEach((was, i) => {
+        const to = i === hovered ? 1 : 0;
+        held[i] = calm ? to : Math.max(0, Math.min(1, was + Math.sign(to - was) * dt * 3.5));
+        if (Math.abs(held[i] - to) < 0.02) held[i] = to; else settled = false;
+      });
+      render(calm ? 0 : Math.min(1, Math.abs(goal - at) * 4));
+      frame = at === goal && settled ? 0 : requestAnimationFrame(tick);
     };
     const wake = () => { if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); } };
     wake();
-    addEventListener("scroll", wake, { passive: true });
-    addEventListener("resize", wake);
+    addEventListener("scroll", wake, { passive: true, signal });
+    addEventListener("resize", wake, { signal });
+    items.forEach((item, i) => {
+      item.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovered = i; wake(); } }, { signal });
+      item.addEventListener("pointerleave", () => { hovered = -1; wake(); }, { signal });
+    });
+    // The switch at the top changes the inks.
+    const dyed = new MutationObserver(wake);
+    dyed.observe(page, { attributeFilter: ["data-look"] });
+
+    const css = getComputedStyle(stage.current!), serif = css.fontFamily, mono = `${css.getPropertyValue("--font-mono") || "monospace"}, monospace`;
+    const plain = () => stage.current?.classList.add("plain"); // no graphics card: boxes with names
+    Promise.all([
+      fetch("/draft/face.bin", { signal }).then((r) => { if (!r.ok) throw new Error(`face.bin: ${r.status}`); return r.arrayBuffer(); }),
+      // Next's stand-in fonts may be missing on this computer, and that's fine.
+      Promise.allSettled([document.fonts.load(`40px ${serif}`), document.fonts.load(`40px ${mono}`)]),
+      // Drawing the covers is work, so it waits for the hero to settle, or for the first scroll.
+      new Promise<void>((go) => { setTimeout(go, 2800); addEventListener("scroll", () => go(), { once: true, signal }); if (scrollY) go(); }),
+    ]).then(([raw]) => {
+      if (signal.aborted) return;
+      ready = press(sheet, serif, mono);
+      if (!ready) return plain();
+      const { gl } = ready;
+      texture(gl, 0, gl.NEAREST, gl.REPEAT);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, NOISE, NOISE, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(raw, 0, NOISE * NOISE));
+      sheet.dataset.printed = "";
+      wake();
+    }).catch((error) => { if (!signal.aborted) { console.error(error); plain(); } });
+
     return () => {
+      stop.abort();
+      dyed.disconnect();
       cancelAnimationFrame(frame);
-      removeEventListener("scroll", wake);
-      removeEventListener("resize", wake);
     };
   }, []);
 
@@ -88,26 +316,24 @@ export default function Folders() {
   return (
     <section className="v3-work" id="work" ref={track} aria-label="Work" style={{ height: `${100 + SPAN * 95}vh` }}>
       <div className="v3-stage" ref={stage}>
+        <canvas className="v3-folders" ref={canvas} aria-hidden />
         <div className="v3-wave" aria-hidden>
-          {jobs.map((job, i) => (
-            <div key={job.slug} className="v3-item" style={{ "--color": job.color } as CSSProperties} onClick={() => go(i)}>
-              <div className="v3-back" />
-              {(job.sheets.length > 1 ? job.sheets : [null, ...job.sheets]).map((sheet, n) => (
-                <div key={n} className={`v3-sheet ${n ? "" : "behind"} ${sheet ? "" : "blank"}`}>
-                  {sheet && <><b>{sheet.title}</b><span>{sheet.text}</span></>}
-                </div>
-              ))}
-              <div className="v3-flap"><Fleuron /><div className="v3-label"><b>{job.company}</b>{job.when}</div></div>
-            </div>
-          ))}
+          {jobs.map((job, i) => <div key={job.slug} className="v3-item" onClick={() => go(i)}>{job.company}</div>)}
         </div>
         {jobs.map((job) => (
           <article key={job.slug} className="v3-note">
-            <p className="v3-when">{job.when}</p>
             <h2><Ink>{job.headline}</Ink></h2>
-            <p className="v3-role">{job.role}, {job.company}</p>
             <p>{job.text}</p>
-            <p className="v3-number"><b>{job.number}</b> {job.numberLabel}</p>
+            <dl className="v3-facts">
+              <div><dt>Company</dt><dd>{job.company}</dd></div>
+              <div><dt>Role</dt><dd>{job.role}</dd></div>
+              <div><dt>When</dt><dd>{job.when}</dd></div>
+              {job.number && (
+                <div><dt>{job.numberName}</dt><dd>
+                  <b>{job.number}<svg viewBox="0 0 120 60" preserveAspectRatio="none" aria-hidden><path pathLength="1" d="M84 7C52 1 12 8 6 28c-5 19 30 27 60 25 30-1 52-13 49-29C112 8 74 3 40 9 27 11 16 16 11 22" /></svg></b> {job.numberLabel}
+                </dd></div>
+              )}
+            </dl>
           </article>
         ))}
         <nav className="v3-time" aria-label="Jobs by date">
@@ -116,7 +342,7 @@ export default function Folders() {
           ))}
           {jobs.map((job, i) => (
             <button key={job.slug} type="button" className="v3-bar" aria-label={`${job.company}, ${job.when}`} onClick={() => go(i)}
-              style={{ left: `${(1 - job.to / MONTHS) * 100}%`, width: `${((job.to - job.from) / MONTHS) * 100}%`, "--color": job.color, "--row": job.slug === "nuance" ? 1 : 0 } as CSSProperties} />
+              style={{ left: `${(1 - job.to / MONTHS) * 100}%`, width: `${((job.to - job.from) / MONTHS) * 100}%`, "--row": job.slug === "nuance" ? 1 : 0 } as CSSProperties} />
           ))}
           <i ref={cursor} />
         </nav>

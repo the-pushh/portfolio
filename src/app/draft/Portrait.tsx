@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { INKS, NOISE, build, dot, texture } from "./gl";
 
 // The portrait is a bitmap: every dot is 1 flat ink, chosen by comparing the photo with blue noise. The dots are so
 // fine that it reads as continuous tone. Left of the face the photo is dragged sideways, like the wind took it.
 // "print" is navy on paper, in a band. "liquid" fills the page with 5 inks, from near black to violet, orange and cream.
 export type Look = "print" | "liquid";
 const W = 1422, TOP = 250, H = 1926; // the part of the photo that face.bin holds, in photo pixels
-const COLUMNS = 548, ROWS = 646, NOISE = 128, TRAIL = 14; // what face.bin holds: noise, then the tone, then the figure's outline at half size
+const COLUMNS = 548, ROWS = 646, TRAIL = 14; // what face.bin holds: noise, then the tone, then the figure's outline at half size
 const MIDDLE = 1005; // the height of the photo that stays in the middle of the band
 const REST = { print: 0.41, liquid: 0.52 }; // where the drag starts once it settles, as a share of the photo's width
 const REACH = 80; // px around the cursor that smears
@@ -69,10 +70,8 @@ void main() {
       l = mix(l, min(l, .3 + l * .3), cool) * exp(-pow(run / (1500. * (1. + .3 * row)), 2.));
       l *= mix(1., .19, smoothstep(dim.x, dim.y, (p.y - band.x) / band.y)) * (1. - smoothstep(.93, 1., (p.y - band.x) / band.y));
       l = clamp(l - .1 * min(swell, 1.), 0., .999);
-      vec3 inks[5] = vec3[5](vec3(.094, .024, .19), vec3(.27, .05, .62), vec3(.55, .22, .96), vec3(1., .46, .2), vec3(1., .94, .86));
-      float stops[5] = float[5](0., .2, .44, .68, 1.);
-      int k = l < stops[1] ? 0 : l < stops[2] ? 1 : l < stops[3] ? 2 : 3;
-      color = vec4((l - stops[k]) / (stops[k + 1] - stops[k]) > grain ? inks[k + 1] : inks[k], 1.);
+      ${INKS}
+      color = vec4(purple, 1.);
       return;
     }
     float keep = exp(-pow(run / (1300. * (1. + .45 * row)), 2.));
@@ -87,21 +86,6 @@ void main() {
   float a = (1. - smoothstep(.7 - .5 / ratio, .7 + .5 / ratio, length(fract(g / 12.) - .5) * 12.)) * faint * (1. - smoothstep(.72, .98, p.y / size.y));
   color = vec4(ink * a, a);
 }`;
-
-function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
-  const program = gl.createProgram()!;
-  gl.bindAttribLocation(program, 0, "corner");
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "The hero's shader didn't link");
-  const seen = new Map<string, WebGLUniformLocation | null>();
-  return { program, at: (name: string) => seen.get(name) ?? (seen.set(name, gl.getUniformLocation(program, name)), seen.get(name)!) };
-}
 
 export default function Portrait({ look }: { look: Look }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -155,7 +139,7 @@ export default function Portrait({ look }: { look: Look }) {
       gl.uniform3f(at("at"), left, up, scale);
       gl.uniform3f(at("ink"), ...ink);
       gl.uniform1f(at("ratio"), ratio);
-      gl.uniform1f(at("cell"), Math.max(1, Math.round(ratio * 0.75)));
+      gl.uniform1f(at("cell"), dot(ratio));
       gl.uniform1f(at("liquid"), liquid ? 1 : 0);
       // The page opens all wind, the face comes into focus, and scrolling blows it away again.
       const settled = 1 - Math.pow(1 - drawn, 3);
@@ -189,11 +173,8 @@ export default function Portrait({ look }: { look: Look }) {
       const halves = (from: number, count: number) => Uint8Array.from({ length: count }, (_, i) => ((bytes[from + (i >> 1)] >> (i & 1 ? 0 : 4)) & 15) * 17);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       const load = (unit: number, name: string, width: number, height: number, pixels: Uint8Array, filter: number, wrap: number) => {
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        texture(gl, unit, filter, wrap);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, width, height, 0, gl.RED, gl.UNSIGNED_BYTE, pixels);
-        for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, filter);
-        for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, wrap);
         gl.uniform1i(at(name), unit);
       };
       load(0, "tone", COLUMNS, ROWS, halves(start, COLUMNS * ROWS), gl.LINEAR, gl.CLAMP_TO_EDGE);

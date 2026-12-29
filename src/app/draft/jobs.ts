@@ -7,11 +7,12 @@ export type Job = {
   /** Months since January 2022, for the time bar. */
   from: number;
   to: number;
-  color: string;
   headline: string;
   text: string;
-  number: string;
-  numberLabel: string;
+  /** Left out until there's a real one. */
+  number?: string;
+  numberName?: string;
+  numberLabel?: string;
   sheets: Sheet[];
   aside: string;
 };
@@ -25,11 +26,11 @@ export const jobs: Job[] = [
     when: "Oct 2024 to Oct 2026",
     from: 33,
     to: 58,
-    color: "#8790a6",
     headline: "First it watched the work. Then it helped.",
     text: "Two stints on one idea. The first built the screen recording pipeline. The second turned that context into Ω Focus, which reads the screen on the device and suggests what to do next.",
     number: "350+",
-    numberLabel: "commits shipped to TestFlight",
+    numberName: "Shipped",
+    numberLabel: "commits to TestFlight",
     sheets: [
       { title: "The first stint", text: "Capture what people do on their screens." },
       { title: "The second stint", text: "Use that context to tell them what to do next." },
@@ -43,11 +44,8 @@ export const jobs: Job[] = [
     when: "Dec 2023 to Sept 2024",
     from: 23,
     to: 33,
-    color: "#b59f7c",
     headline: "Many wallets, one name.",
     text: "Tagzz turned a handful of wallet addresses into a single identity people could read. Backend, SDKs, design system and the site that sold it.",
-    number: "?",
-    numberLabel: "number to find",
     sheets: [{ title: "Tagzz", text: "Several wallets in, one readable identity out." }],
     aside: "Ask him about this one. He hasn't told me the good part yet.",
   },
@@ -58,11 +56,8 @@ export const jobs: Job[] = [
     when: "Jan to Aug 2023",
     from: 12,
     to: 20,
-    color: "#8f9a86",
     headline: "Getting structure out of a messy web.",
     text: "Language models that pulled usable insights from scraped pages, plus the rate limits, scheduled jobs and sitemaps that kept it all standing.",
-    number: "?",
-    numberLabel: "number to find",
     sheets: [{ title: "In and out", text: "Scraped pages in, structured insight out." }],
     aside: "He was feeding web pages to language models back in 2023.",
   },
@@ -73,11 +68,8 @@ export const jobs: Job[] = [
     when: "May to Jul 2022",
     from: 4,
     to: 7,
-    color: "#a88579",
     headline: "Doctors talk. The report writes itself.",
     text: "Interface and API work on a voice-based clinical documentation product, with tests written first.",
-    number: "?",
-    numberLabel: "number to find",
     sheets: [{ title: "Speech to report", text: "A voice product, years before CallMe." }],
     aside: "Voice, already. He keeps coming back to it.",
   },
@@ -88,11 +80,11 @@ export const jobs: Job[] = [
     when: "Mar to Oct 2022",
     from: 2,
     to: 10,
-    color: "#a39c90",
     headline: "Somewhere for a DAO to keep what it knows.",
     text: "A knowledge platform for teams with no office and no boss. Built end to end, from the interface to the servers.",
     number: "$20,000",
-    numberLabel: "raised in grants",
+    numberName: "Raised",
+    numberLabel: "in grants",
     sheets: [{ title: "The first one", text: "Co-founded, built and shipped while still at college." }],
     aside: "He was still in college. Two jobs that summer.",
   },
