@@ -7,10 +7,11 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 .v3 {
   --accent: var(--ink);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--paper) url(/draft/paper.webp) 0 0 / 512px;
   font: 16px/1.7 var(--font-baskerville), Baskerville, Georgia, serif;
   letter-spacing: 0;
 }
+@media (min-resolution: 1.5dppx) { .v3 { background-size: 340px; } }
 .v3 h1, .v3 h2, .v3 p { margin: 0; text-wrap: pretty; }
 .v3 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .v3 button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
