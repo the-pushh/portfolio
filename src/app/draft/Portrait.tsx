@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-// The portrait is a drawing, not a photo: portrait.bin holds about 18,000 dots (skin, shirt)
-// and 275 strokes (hair, frames), so every mark can move by itself.
+// The portrait is a drawing, not a photo: portrait.bin holds about 11,000 dots (skin, shirt, lenses)
+// and 600 strokes (hair, frames), so every mark can move by itself.
 // These numbers are the feel of it.
 const REACH = 120; // px around the cursor that moves
 const COMB = 0.5; // how far a mark is carried along with the cursor
@@ -14,7 +14,7 @@ const WIND = 5; // px the loose ends of the hair drift
 const DRAWN = 2600; // ms it takes to draw itself
 
 // Where the figure sits inside its own drawing.
-const HEAD = 780, TOP = 40, H = 1150, TRAIL = 14;
+const W = 1422, TOP = 275, H = 1926, TRAIL = 14;
 
 const MARK = `#version 300 es
 in vec2 corner;
@@ -30,7 +30,7 @@ flat out vec2 radii;
 
 vec3 place(vec4 m, bool alone) {
   vec2 q = at.xy + m.xy * at.z;
-  float swell = 0., loose = alone ? 0. : smoothstep(230., 400., distance(m.xy, vec2(780., 400.)));
+  float swell = 0., loose = alone ? 0. : smoothstep(230., 640., distance(m.xy, vec2(720., 640.))) * step(m.y, 1130.);
   q += loose * at.z * 2. * ${WIND.toFixed(1)} * vec2(sin(time * 1.1 + m.y * .008 + m.x * .003), .6 * cos(time * .9 + m.x * .007));
   vec2 start = q;
   for (int i = 0; i < ${TRAIL}; i++) {
@@ -88,7 +88,7 @@ float rings(vec2 p, vec2 c, float gap) {
   return clamp((.42 - abs(fract(d / gap) - .5) * gap) * ratio + .5, 0., 1.);
 }
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio, c = at.xy + vec2(780., 380.) * at.z;
+  vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio, c = at.xy + vec2(720., 820.) * at.z;
   float reach = spread * at.z, d = distance(p, c) / reach;
   float a = max(rings(p, c, 8.), rings(p, c + lean, 8.24)) * smoothstep(1., .45, d) * .34;
   a *= smoothstep(0., .2, drawn * 1.3 - d) * (1. - gone);
@@ -118,7 +118,7 @@ function unpack(raw: Uint16Array) {
   let at = 2 + strokes;
   const read = () => { const mark = [raw[at] / 32, raw[at + 1] / 32, raw[at + 2] / 256]; at += 3; return mark; };
   for (let i = 0; i < dots; i++) {
-    const [x, y, r] = read(), turn = 0.25 + 0.75 * Math.min(1, Math.hypot(x - 780, y - 420) / 900);
+    const [x, y, r] = read(), turn = 0.25 + 0.75 * Math.min(1, Math.hypot(x - 720, y - 1050) / 1000);
     marks.push(x, y, r, turn, x, y, r, turn);
   }
   for (let i = 0; i < strokes; i++) {
@@ -170,8 +170,8 @@ export default function Portrait() {
         wet[i] = Math.min(1, age * 8) * (1 - age) * (1 - age);
       });
       // On a wide page the figure stands on the right, on the bottom edge. On a phone it fills the bottom.
-      const wide = w > 720, scale = wide ? Math.min((h * 0.9) / (H - TOP), (w * 0.72) / 1300) : Math.min((w * 1.2) / 1300, (h * 0.5) / (H - TOP));
-      const left = w * (wide ? 0.725 : 0.5) - HEAD * scale, top = h - H * scale;
+      const wide = w > 720, scale = wide ? Math.min((h * 0.95) / (H - TOP), (w * 0.56) / W) : Math.min((w * 1.16) / W, (h * 0.56) / (H - TOP));
+      const left = wide ? w - W * scale : (w - W * scale) / 2, top = h - H * scale + 8;
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -183,7 +183,7 @@ export default function Portrait() {
       gl.uniform1f(rings.at("ratio"), ratio);
       gl.uniform1f(rings.at("drawn"), ease);
       gl.uniform1f(rings.at("gone"), gone);
-      gl.uniform1f(rings.at("spread"), wide ? 1500 : 900);
+      gl.uniform1f(rings.at("spread"), wide ? 1900 : 1050);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       gl.useProgram(marks.program);
@@ -255,5 +255,5 @@ export default function Portrait() {
     };
   }, []);
 
-  return <canvas className="v3-portrait" ref={canvas} role="img" aria-label="Ink portrait of Pushkar smiling, in square glasses and a patterned shirt" />;
+  return <canvas className="v3-portrait" ref={canvas} role="img" aria-label="Ink portrait of Pushkar smiling, with windblown hair and sunglasses" />;
 }
