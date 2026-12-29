@@ -1,16 +1,16 @@
 /* The v3 draft. Everything is scoped to pages that contain .v3, so the current site and the admin don't change. */
 /* 1 ink on 1 paper. */
 html:has(.v3) { --paper: #dcd5c7; --ink: #191f38; }
+/* The purple version: the same page, printed in 5 inks. */
+html:has(.v3)[data-look="liquid"] { --paper: #180630; --ink: #fff0db; }
 html:has(.v3), body:has(.v3) { background: var(--paper); }
 body:has(.v3)::before, body:has(.v3)::after { display: none; }
 
 .v3 {
   --accent: var(--ink);
   color: var(--ink);
-  /* The halftone screen with almost no ink in it. Halftone.tsx sets the size of a tile, so the photo's dots and the page's dots line up. */
-  --tile: 18px;
-  --speck: radial-gradient(circle, color-mix(in srgb, var(--ink) 28%, var(--paper)) 0.6px, #0000 1.2px);
-  background: var(--speck) calc(var(--tile) / -2) calc(var(--tile) / -2) / var(--tile) var(--tile), var(--speck) 0 0 / var(--tile) var(--tile), var(--paper);
+  /* A faint grid, 1 dot every 12px. Portrait.tsx lays a second one over it. */
+  background: var(--paper) radial-gradient(circle, color-mix(in srgb, var(--ink) 30%, var(--paper)) 0.5px, #0000 1px) 0 0 / 12px 12px;
   font: 16px/1.7 var(--font-baskerville), Baskerville, Georgia, serif;
   letter-spacing: 0;
 }
@@ -21,9 +21,12 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 /* Hero */
 .v3-hero { position: relative; display: flex; overflow-x: clip; flex-direction: column; height: 100svh; min-height: 560px; padding: 0 6vw 4svh; }
 .v3-portrait { position: absolute; left: 0; top: 0; width: 100%; height: 135%; pointer-events: none; }
-.v3-top { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.v3-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .v3-top .v3-logo { width: 118px; }
 .v3-top a { padding: 8px 0; font: 13px/1.6 var(--font-mono), monospace; color: inherit; text-underline-offset: 5px; }
+.v3-looks { display: flex; gap: 6px; margin-left: auto; margin-right: 28px; font-size: 13px; }
+.v3 .v3-looks button { width: 30px; height: 30px; border: 1px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.v3 .v3-looks button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
 /* The band the photo is printed in. */
 .v3-slot { flex: none; height: 48svh; margin: 0 -6vw; }
 .v3-hero h1 { position: relative; margin: auto 0; font-size: 6.32vw; font-weight: 400; line-height: 1.08; letter-spacing: -0.045em; white-space: nowrap; }
@@ -38,6 +41,11 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
 @keyframes v3-bloom { from { transform: rotate(-180deg) scale(0); } }
 /* It ends the sentence, where the full stop would be. */
 .v3-hero h1 .v3-fleuron { display: inline-block; flex: none; width: 0.27em; margin-left: 0.09em; }
+[data-look="liquid"] .v3-hero h1 { margin: auto 0 26px; font-size: min(5.9vw, 13svh); }
+[data-look="liquid"] .v3-hero h1 span span { display: block; }
+[data-look="liquid"] .v3-credits { background: none; }
+[data-look="liquid"] .v3-slot { height: 30svh; }
+[data-look="liquid"] .v3-item { --ink: #180630; color: var(--ink); }
 /* Clear paper around small type, so the dots never touch it. */
 .v3-top a, .v3-note { text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 5px var(--paper); }
 
@@ -104,9 +112,12 @@ body:has(.v3)::before, body:has(.v3)::after { display: none; }
   .v3-top { height: 60px; padding-right: 64px; }
   .v3-top .v3-logo { width: 108px; }
   .v3-top a { display: none; }
+  .v3-looks { margin-right: 12px; }
   .v3-slot { height: 43svh; margin: 0 -24px; }
   .v3-hero h1 { font-size: min(11.6vw, 8.4svh); line-height: 1.05; }
   .v3-hero h1 span span { display: block; }
+  [data-look="liquid"] .v3-slot { height: 43svh; }
+  [data-look="liquid"] .v3-hero h1 { margin: auto 0; font-size: min(11.6vw, 8.4svh); }
   .v3-credits { grid-template-columns: 1fr 1fr; }
   .v3-credits div { padding: 6px 10px 8px; }
   .v3-credits div:nth-child(odd) { padding-left: 0; border-left: 0; }
