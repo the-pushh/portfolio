@@ -16,11 +16,14 @@ export default function Footer() {
     const timer = setInterval(tick, 20000);
     return () => clearInterval(timer);
   }, []);
-  // The letters come out of the hh when the logo gets into view, like on the loading screen.
+  // The letters come out of the hh the first time the logo gets into view, like on the loading screen. After that it stays put.
   const sign = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const logo = sign.current!;
-    const seen = new IntersectionObserver(([entry]) => logo.classList.toggle("tucked", !entry.isIntersecting), { threshold: 0.45 });
+    const seen = new IntersectionObserver(([entry]) => {
+      logo.classList.toggle("tucked", !entry.isIntersecting);
+      if (entry.isIntersecting) seen.disconnect();
+    }, { threshold: 0.45 });
     seen.observe(logo);
     return () => seen.disconnect();
   }, []);
@@ -33,12 +36,15 @@ export default function Footer() {
   const copy = (email: string) => { navigator.clipboard?.writeText(email).then(() => setCopied(true), () => { location.href = `mailto:${email}`; }); };
 
   return (
-    <footer className="v3-foot" data-aside="Write to him. I only answer to fish.">
+    <footer className="v3-foot" id="hello" data-aside="Write to him. I only answer to fish.">
       <div className="v3-hello">
         <div>
           <h2><Ink>Say hello<Fleuron /></Ink></h2>
           <p>Email is fastest. I read everything, and I usually reply within a day.</p>
-          <a className="v3-call" href="https://cal.com/thepushh" target="_blank" rel="noreferrer"><Fleuron />Book a call</a>
+          <div className="v3-calls">
+            <a className="v3-call" href="https://cal.com/thepushh" target="_blank" rel="noreferrer"><Fleuron />Book a call</a>
+            <a className="v3-call second" href="/resume" target="_blank">Résumé<Out /></a>
+          </div>
           <p>{time && `${time} in Bangalore`}</p>
         </div>
         <ol className="v3-socials">
@@ -53,14 +59,11 @@ export default function Footer() {
             );
           })}
         </ol>
-        <div className="v3-more">
-          <a href="/resume" target="_blank">Résumé<Out /></a>
-          <span>Earlier versions:<a href="/v1">the first</a><a href="/v2">the second</a></span>
-        </div>
       </div>
       <div className="v3-sign-off">
         <Dusk />
         <div className="v3-mark" ref={sign} role="img" aria-label="ThePushh"><Mark /></div>
+        <p className="v3-older"><a href="/v1" aria-label="Version 1 of this site">v1</a><a href="/v2" aria-label="Version 2 of this site">v2</a></p>
       </div>
     </footer>
   );

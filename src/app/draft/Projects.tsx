@@ -154,7 +154,7 @@ export default function Projects() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stop = new AbortController(), { signal } = stop;
     const page = track.current!.closest<HTMLElement>(".v3")!, root = document.documentElement, sheet = canvas.current!;
     const folder = page.querySelector<HTMLElement>(".v3-item:last-child");
-    let at = NaN, speed = 0, frame = 0, before = 0, row = -1, passing = -1, loupe = 0, gust = 0, air = 0, spin = 0, aside = "", lens: [number, number] | null = null, ready: ReturnType<typeof press> = null;
+    let at = NaN, speed = 0, frame = 0, before = 0, row = -1, passing = -1, loupe = 0, gust = 0, air = 0, spin = 0, playing = false, turning = 0, aside = "", lens: [number, number] | null = null, ready: ReturnType<typeof press> = null;
     let look = [0, 0], seen = [0, 0];
     // Sizes only change when the window does, so they're measured once.
     let w = 0, h = 0, wide = true, ratio = 1, home = { x: 0, y: 0, w: 1, h: 1 }, edge = 0, arch = { x: 0, y: 0, w: 1, h: 1 };
@@ -347,6 +347,10 @@ export default function Projects() {
         if (gust > 0.02) settled = false; else gust = 0;
       }
       if (!calm && at > DISC - 0.3 && Math.abs(speed) > 0.02) spin += speed * dt * 2;
+      // Point at the room and the record on its door starts to play.
+      turning += ((playing && at > SHUT ? 3.4 : 0) - turning) * (1 - Math.exp(-dt * 3));
+      spin += turning * dt;
+      if (turning > 0.03) settled = false; else turning = 0;
       seen.forEach((was, i) => { const to = at > SHUT && !calm ? look[i] : 0; seen[i] = was + (to - was) * (1 - Math.exp(-dt * 6)); if (Math.abs(seen[i] - to) > 0.004) settled = false; });
       const open = lens ? 1 : 0;
       if (loupe !== open) { loupe = calm ? open : clamp(loupe + Math.sign(open - loupe) * dt * 6); settled = false; }
@@ -371,6 +375,10 @@ export default function Projects() {
       scrollTo({ top: scrollY + track.current!.getBoundingClientRect().top + u * innerHeight, behavior: calm ? "instant" : "smooth" });
     }, { signal }));
     const over = (e: PointerEvent) => { const top = stage.current!.getBoundingClientRect(); lens = [e.clientX - top.left, e.clientY - top.top]; wake(); }, leave = () => { lens = null; wake(); };
+    if (!calm) {
+      way.addEventListener("pointerenter", () => { playing = true; wake(); }, { signal });
+      way.addEventListener("pointerleave", () => { playing = false; }, { signal });
+    }
     slot.addEventListener("pointermove", over, { signal });
     slot.addEventListener("pointerdown", over, { signal });
     slot.addEventListener("pointerleave", leave, { signal });
@@ -416,7 +424,9 @@ export default function Projects() {
   }, []);
 
   return (
-    <section className="v3-projects" id="projects" ref={track} aria-label="Projects" style={{ "--screens": END + 1, "--skip": SKIP, "--early": 1 + FOLDER } as CSSProperties}>
+    <section className="v3-projects" ref={track} aria-label="Projects" style={{ "--screens": END + 1, "--skip": SKIP, "--early": 1 + FOLDER } as CSSProperties}>
+      <span className="v3-stop" id="projects" style={{ "--at": LANDED + 0.03 } as CSSProperties} />
+      <span className="v3-stop" id="room" style={{ "--at": OPEN + 0.1 } as CSSProperties} />
       <div className="v3-table" ref={stage}>
         <canvas ref={canvas} aria-hidden />
         <p className="v3-passing" aria-hidden><span /><small /></p>

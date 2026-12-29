@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { burn } from "./burn";
 import Ink from "./Ink";
 import Portrait, { type Look } from "./Portrait";
-import { Fleuron, Logo } from "./Logo";
+import { Fleuron } from "./Logo";
 
 // Set like the credits at the foot of a film poster.
 const CREDITS = [
@@ -37,11 +37,7 @@ export default function Hero() {
     put(next);
   }, []);
   return (
-    <header className="v3-hero" data-aside="Go on, mess up the hair.">
-      <div className="v3-top">
-        <Logo />
-        <a href="#work">Work, 2022 to now</a>
-      </div>
+    <section className="v3-hero" id="top" data-aside="Go on, mess up the hair.">
       <button className="v3-look" type="button" role="switch" aria-checked={look === "liquid"} aria-label="Purple version" onClick={(e) => wear(look === "liquid" ? "print" : "liquid", e.currentTarget)}><Fleuron /></button>
       <div className="v3-slot" />
       {look && <Portrait />}
@@ -51,6 +47,6 @@ export default function Hero() {
       <dl className="v3-credits">
         {CREDITS.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
       </dl>
-    </header>
+    </section>
   );
 }

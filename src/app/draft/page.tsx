@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Libre_Baskerville } from "next/font/google";
 import Loader from "./Loader";
+import Top from "./Top";
 import Hero from "./Hero";
 import Folders from "./Folders";
 import Projects from "./Projects";
 import Letter from "./Letter";
 import Footer from "./Footer";
 import Drift from "./Drift";
+import Ask from "./Ask";
 import Confidant from "./Confidant";
 import "./draft.css";
 
@@ -26,11 +28,13 @@ export default function DraftPage() {
       <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("look")==="liquid")document.currentScript.parentElement.dataset.look="liquid"}catch{}` }} />
       <Loader />
       <Drift />
+      <Top />
       <Hero />
       <Folders />
       <Projects />
       <Letter />
       <Footer />
+      <Ask />
       <Confidant />
     </main>
   );

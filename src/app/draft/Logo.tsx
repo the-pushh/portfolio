@@ -12,12 +12,17 @@ const LETTERS: [number, string][] = [
 const FLOWER = "M1768 437.14C1776.3 427.06 1775.71 408.08 1789.35 396.22C1804.17 383.18 1827.3 392.07 1827.3 412.23C1827.3 431.8 1810.7 435.95 1796.46 440.11Q1785.79 443.07 1779.86 449ZM1779.86 449C1789.94 457.3 1808.92 456.71 1820.78 470.35C1833.82 485.17 1824.93 508.3 1804.77 508.3C1785.2 508.3 1781.05 491.7 1776.89 477.46Q1773.93 466.79 1768 460.86ZM1768 460.86C1759.7 470.94 1760.29 489.92 1746.65 501.78C1731.83 514.82 1708.7 505.93 1708.7 485.77C1708.7 466.2 1725.3 462.05 1739.54 457.89Q1750.21 454.93 1756.14 449ZM1756.14 449C1746.06 440.7 1727.08 441.29 1715.22 427.65C1702.18 412.83 1711.07 389.7 1731.23 389.7C1750.8 389.7 1754.95 406.3 1759.11 420.54Q1762.07 431.21 1768 437.14Z";
 const PETAL = "M0-20C14-37 13-69 36-89C61-111 100-96 100-62C100-29 72-22 48-15Q30-10 20 0Z";
 
+// On hover each petal ducks into the middle and pops back, one after the other. `corner` is where it's attached.
+const petal = (i: number, corner: string) => ({ "--petal": i, transformOrigin: corner }) as CSSProperties;
+const CORNERS = ["0% 100%", "0% 0%", "100% 0%", "100% 100%"];
+const PETALS = FLOWER.match(/M[^Z]+Z/g)!.map((d, i) => <path key={d} className="v3-petal" style={petal(i, CORNERS[i])} d={d} />);
+
 /** The wordmark, in whatever color the text around it has. */
 export function Logo() {
   return (
     <svg className="v3-logo" viewBox="139 179 1915 362" role="img" aria-label="ThePushh" fill="currentColor">
       {LETTERS.map(([x, d]) => <path key={d} transform={`translate(${x} 0)`} fillRule="evenodd" d={d} />)}
-      <g transform="translate(16 0)"><path className="v3-bloom" d={FLOWER} fill="var(--paper)" /></g>
+      <g transform="translate(16 0)"><g className="v3-bloom" fill="var(--paper)">{PETALS}</g></g>
     </svg>
   );
 }
@@ -35,10 +40,10 @@ export function Mark() {
           <svg key={d} {...BOX} style={{ "--far": `${((1590 - LEFT[i]) / 1915) * 100}%` } as CSSProperties}><path transform={`translate(${x} 0)`} fillRule="evenodd" d={d} /></svg>
         ))}
       </span>
-      <svg className="v3-seed" {...BOX}><path transform="translate(16 0)" d={FLOWER} /></svg>
+      <svg className="v3-seed" {...BOX}><g transform="translate(16 0)">{PETALS}</g></svg>
       <span className="v3-hh">
         <svg {...BOX}><path transform={`translate(${LETTERS[5][0]} 0)`} fillRule="evenodd" d={LETTERS[5][1]} /></svg>
-        <svg className="v3-seed v3-cut" {...BOX}><path transform="translate(16 0)" d={FLOWER} /></svg>
+        <svg className="v3-seed v3-cut" {...BOX}><g transform="translate(16 0)">{PETALS}</g></svg>
       </span>
     </>
   );
@@ -48,7 +53,7 @@ export function Mark() {
 export function Fleuron() {
   return (
     <svg className="v3-fleuron" viewBox="-101 -101 202 202" aria-hidden fill="currentColor">
-      <g className="v3-bloom">{[0, 90, 180, 270].map((turn) => <path key={turn} transform={`rotate(${turn})`} d={PETAL} />)}</g>
+      <g className="v3-bloom">{[0, 90, 180, 270].map((turn, i) => <g key={turn} transform={`rotate(${turn})`}><path className="v3-petal" style={petal(i, "0% 100%")} d={PETAL} /></g>)}</g>
     </svg>
   );
 }

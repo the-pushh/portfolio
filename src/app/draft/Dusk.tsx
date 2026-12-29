@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const DOT = 3; // CSS pixels
-const DARK = 0.42; // the strip is fully dark this far down
+const DARK = 0.3; // the strip is fully dark this far down
 // The same 8 by 8 grid as BAYER in gl.ts.
 const GRID = Array.from({ length: 64 }, (_, i) => { const x = i & 7, y = i >> 3, z = x ^ y; return ((z & 1) << 5 | (y & 1) << 4 | (z & 2) << 2 | (y & 2) << 1 | (z & 4) >> 1 | (y & 4) >> 2) / 64 + 1 / 128; });
 
