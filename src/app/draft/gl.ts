@@ -27,8 +27,15 @@ export function texture(gl: WebGL2RenderingContext, unit: number, filter: number
   return made;
 }
 
-/** The size of 1 dot of the bitmap, in device pixels. */
-export const dot = (ratio: number) => Math.max(1, Math.round(ratio * 0.75));
+/** The size of 1 dot of the bitmap, in device pixels. The purple version is so fine that it reads as continuous. */
+export const dot = (ratio: number, size = 0.75) => Math.max(1, Math.round(ratio * size));
+
+/** The light version's pattern: the classic 8 by 8 Bayer grid of an old 1-bit screen. */
+export const BAYER = `
+float bayer(ivec2 c) {
+  int x = c.x & 7, y = c.y & 7, z = x ^ y;
+  return (float((z & 1) << 5 | (y & 1) << 4 | (z & 2) << 2 | (y & 2) << 1 | (z & 4) >> 1 | (y & 4) >> 2) + .5) / 64.;
+}`;
 
 /** The 5 inks of the purple version, dark to light, and the light each one stands for. */
 export const INKS = `

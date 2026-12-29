@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { INKS, NOISE, build, dot, texture } from "./gl";
+import { BAYER, INKS, NOISE, build, dot, texture } from "./gl";
 
-// The portrait is a bitmap: every dot is 1 flat ink, chosen by comparing the photo with blue noise. The dots are so
-// fine that it reads as continuous tone. Left of the face the photo is dragged sideways, like the wind took it.
+// The portrait is a bitmap: every dot is 1 flat ink. The light version has big square dots in a Bayer pattern, so you
+// can see it's a bitmap. The purple one compares the photo with blue noise, so finely that it looks continuous. Left of the face the photo is dragged sideways, like the wind took it.
 // "print" is navy on paper, in a band. "liquid" fills the page with 5 inks, from near black to violet, orange and cream.
 export type Look = "print" | "liquid";
 const W = 1422, TOP = 250, H = 1926; // the part of the photo that face.bin holds, in photo pixels
@@ -21,27 +21,29 @@ void main() { gl_Position = vec4(corner, 0., 1.); }`;
 const PRINT = `#version 300 es
 precision highp float;
 uniform vec2 size, dim, band; // band: top, height. dim: where the light falls off under the words
-uniform vec3 at, ink; // at: left, top, scale
+uniform vec3 at, ink, paper; // at: left, top, scale
 uniform float ratio, cell, drag, turn, faint, liquid;
 uniform vec4 drops[${TRAIL}];
 uniform float wet[${TRAIL}];
 uniform sampler2D tone, figure, noise;
 out vec4 color;
+${BAYER}
 
 // How much light the figure gives off: 0 is the dark behind it.
 float light(vec2 m) {
   vec2 uv = vec2(m.x / ${W}., (m.y - ${TOP}.) / ${H - TOP}.);
   float there = texture(figure, uv).r * step(0., uv.y);
   float dark = texture(tone, uv).r;
-  return liquid > .5 ? (1. - dark) * there : 1. - mix(.05, dark, there);
+  return liquid > .5 ? (1. - dark) * there : 1. - dark * there;
 }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * ratio - gl_FragCoord.y) / ratio;
   ivec2 c = ivec2(floor(p * ratio / cell));
+  vec2 g = p;
   p = (vec2(c) + .5) * cell / ratio;
-  float grain = texelFetch(noise, c & ${NOISE - 1}, 0).r;
-  vec2 q = p, g = p;
+  float grain = liquid > .5 ? texelFetch(noise, c & ${NOISE - 1}, 0).r : bayer(c);
+  vec2 q = p;
   float swell = 0.;
   for (int i = 0; i < ${TRAIL}; i++) {
     vec2 d = p - drops[i].xy;
@@ -74,9 +76,13 @@ void main() {
       color = vec4(purple, 1.);
       return;
     }
+    // Big dots lose small shapes, so the edges are drawn harder and the tones pulled apart first.
+    float near = (light(m + vec2(15., 0.)) + light(m - vec2(15., 0.)) + light(m + vec2(0., 15.)) + light(m - vec2(0., 15.))) * .25;
+    l += (l - near) * .85 * exp(-run / 60.);
+    l = clamp((l - .5) * 1.15 + .53, 0., 1.);
     float keep = exp(-pow(run / (1300. * (1. + .45 * row)), 2.));
-    float a = step(grain, mix(.05, 1. - l, keep) + .14 * min(swell, 1.));
-    color = vec4(ink * a, a);
+    float a = step(grain, (1. - l) * keep + .14 * min(swell, 1.));
+    color = vec4(mix(paper, ink, a), 1.); // opaque, so the page's grid never shows through the photo
     return;
   }
   // The page around it: a second copy of the faint grid in draft.css, turned a little, so the 2 make a moire.
@@ -101,7 +107,7 @@ export default function Portrait({ look }: { look: Look }) {
 
     const { program, at } = build(gl, SHEET, PRINT);
     const css = getComputedStyle(sheet), rgb = (name: string) => css.getPropertyValue(name).trim().match(/[\da-f]{2}/gi)!.map((n) => parseInt(n, 16) / 255) as [number, number, number];
-    const ink = rgb("--ink"), liquid = look === "liquid";
+    const ink = rgb("--ink"), paper = rgb("--paper"), liquid = look === "liquid";
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -138,8 +144,9 @@ export default function Portrait({ look }: { look: Look }) {
       gl.uniform2f(at("dim"), wide ? 0.66 : (base - 50) / h, wide ? 0.92 : (base + 24) / h);
       gl.uniform3f(at("at"), left, up, scale);
       gl.uniform3f(at("ink"), ...ink);
+      gl.uniform3f(at("paper"), ...paper);
       gl.uniform1f(at("ratio"), ratio);
-      gl.uniform1f(at("cell"), dot(ratio));
+      gl.uniform1f(at("cell"), liquid ? dot(ratio) : dot(ratio, wide ? 3 : 2));
       gl.uniform1f(at("liquid"), liquid ? 1 : 0);
       // The page opens all wind, the face comes into focus, and scrolling blows it away again.
       const settled = 1 - Math.pow(1 - drawn, 3);

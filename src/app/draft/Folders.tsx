@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import Ink from "./Ink";
 import { COVERS } from "./covers";
-import { INKS, NOISE, build, dot, texture } from "./gl";
+import { BAYER, INKS, NOISE, build, dot, texture } from "./gl";
 import { jobs } from "./jobs";
 
 const LAST = jobs.length - 1, LEAD = 0.45, SPAN = LAST + LEAD * 2;
@@ -35,14 +35,17 @@ uniform float wind, radius, liquid, cell;
 uniform int part; // 0 the back with its tab, 1 a sheet of paper, 2 the cover
 uniform sampler2D noise, art, type;
 out vec4 color;
+${BAYER}
 
 float round2(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 
 void main() {
   vec2 all = box.zw - box.xy, p = uv * all;
   ivec2 c = ivec2(gl_FragCoord.xy / cell);
-  float grain = texelFetch(noise, c & ${NOISE - 1}, 0).r, other = texelFetch(noise, (c + ivec2(47, 71)) & ${NOISE - 1}, 0).r;
-  float l, there = 1., d, words = 0.;
+  float grain = liquid > .5 ? texelFetch(noise, c & ${NOISE - 1}, 0).r : bayer(c), other = liquid > .5 ? texelFetch(noise, (c + ivec2(47, 71)) & ${NOISE - 1}, 0).r : grain;
+  // Every pixel of a dot reads the same point of the picture, so the dots stay square.
+  vec2 off = (vec2(c) + .5) * cell - gl_FragCoord.xy, at = uv + dFdx(uv) * off.x + dFdy(uv) * off.y;
+  float l, there = 1., d, words = 0., title = 0.;
   if (part == 0) {
     float tab = all.x * .095;
     d = round2(p - vec2(all.x * .5, (all.y + tab) * .5), vec2(all.x, all.y - tab) * .5, radius);
@@ -56,31 +59,36 @@ void main() {
   } else {
     // Out of focus, every row of the cover runs off to the left, like the portrait does.
     d = round2(p - all * .5, all * .5, radius);
-    float edge = mix(-.12, .6, wind), far = max(0., edge - uv.x), run = far * far / (far + .07);
+    float edge = mix(-.12, .6, wind), far = max(0., edge - at.x), run = far * far / (far + .07);
     float row = sin(uv.y * 41.) * .5 + sin(uv.y * 17. + 2.) * .5, soft = min(run * .035, .022), sum = 0., most = 0.;
-    vec2 m = vec2(uv.x + run * .93, uv.y);
+    vec2 m = vec2(at.x + run * .93, at.y), name = uv - at;
     for (int i = -3; i <= 3; i++) {
       float w = exp(-float(i * i) * .22);
       vec2 q = clamp(m + vec2(-float(i) * soft * .7, float(i) * soft), vec2(.004), vec2(.996));
       // The picture goes dark at the foot, where the name is.
       float foot = 1. - .88 * smoothstep(.62, .93, q.y + .12 * (q.x - 1.));
-      sum += w * mix(texture(art, vec2(q.x, 1. - q.y)).r * foot, 1., smoothstep(.3, .6, texture(type, q).r));
+      sum += w * texture(art, vec2(q.x, 1. - q.y)).r * foot;
+      title += w * smoothstep(.3, .6, texture(type, q + name).r);
       most += w;
     }
     l = sum / most;
+    title /= most;
     float loose = smoothstep(.0, .35, wind), keep = exp(-pow(run / (.62 * (1. + .5 * row)), 2.));
     there = uv.x > 0. ? mix(1., keep, loose) : keep * loose;
     if (uv.x < radius / all.x || loose > 0.) d = mix(d, min(d, max(-uv.y, uv.y - 1.) * all.y), uv.x < .3 ? loose : 0.);
     if (liquid > .5) l = mix(l, min(l, .3 + l * .35), 1. - exp(-run * 5.));
   }
   float line = step(-d, max(1e-3, fwidth(d)) * cell);
-  if (d > 0. || there < other) discard;
+  if (d > 0. || there < .03) discard;
   // A hairline around each part, so 2 of them never run together.
   if (part == 2) l = mix(l, liquid > .5 ? .5 : 1., line * step(.02, uv.x) * step(.5, there)); else words = max(words, line);
   l = clamp(l, 0., .999);
+  if (there < other) title = 0.;
+  if (there < other) l = liquid > .5 ? 0. : .999; // bare page, without its grid: nothing shows through a picture
   ${INKS}
-  // Small type stays smooth. Only pictures are dithered.
+  // Type stays smooth. Only pictures are dithered.
   color = vec4(mix(liquid > .5 ? purple : l > grain ? paper : ink, liquid > .5 ? inks[0] : ink, words), 1.);
+  color.rgb = mix(color.rgb, liquid > .5 ? inks[4] : paper, title);
 }`;
 
 /** The words on a part, as a picture for the shader: white where there's ink. */
@@ -186,7 +194,7 @@ export default function Folders() {
       gl.uniform3f(spot("ink"), ...rgb("--ink"));
       gl.uniform3f(spot("paper"), ...rgb("--paper"));
       gl.uniform1f(spot("liquid"), liquid ? 1 : 0);
-      gl.uniform1f(spot("cell"), dot(ratio));
+      gl.uniform1f(spot("cell"), liquid ? dot(ratio) : dot(ratio, w > 720 ? 2 : 1.34));
       gl.uniform1f(spot("radius"), width * 0.028);
       const part = (kind: number, place: DOMMatrix, [x0, y0, x1, y1]: number[], type: WebGLTexture) => {
         gl.activeTexture(gl.TEXTURE2);
